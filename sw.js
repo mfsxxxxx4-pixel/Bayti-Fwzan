@@ -1,6 +1,6 @@
 /* بيتي – service worker: يخلّي التطبيق يفتح بدون نت.
    لو عدّلت index.html، غيّر رقم النسخة تحت عشان الموبايل يحدّث. */
-const V = 'bayti-v23';
+const V = 'bayti-v24';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './config.js', './sync.js', './vendor/supabase.js'];
 
 self.addEventListener('install', e => {
