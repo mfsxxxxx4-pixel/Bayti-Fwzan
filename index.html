@@ -621,14 +621,13 @@ body[data-gs] .grid:not(.list) .cap h3 { font-size: calc(18.5px * var(--cs)); }
 /* حركة الصورة المجسمة قبل فتح الكارت */
 .it.pop { z-index: 5; }
 .it.pop .ph { overflow: visible; background: linear-gradient(145deg, color-mix(in srgb, var(--c) 22%, var(--sf2)), color-mix(in srgb, var(--c) 10%, var(--sf))); }
-.it.pop .ph img, .it.pop .ph .lt { animation: phPop 1.5s cubic-bezier(.25,.8,.25,1) forwards; transform-origin: center 70%; }
+.it.pop .ph img, .it.pop .ph .lt { animation: phPop 1.5s ease-in-out forwards; transform-origin: center 70%; }
 .it.pop .cat-tag { opacity: 0; transition: opacity .3s; }
 @keyframes phPop {
-  0% { transform: perspective(500px) translateY(0) translateZ(0) scale(1) rotateX(0) rotateY(0); }
-  22% { transform: perspective(500px) translateY(-18px) translateZ(60px) scale(1.22) rotateX(16deg) rotateY(-28deg); filter: drop-shadow(0 34px 26px rgba(0,0,0,.5)); }
-  50% { transform: perspective(500px) translateY(-24px) translateZ(90px) scale(1.4) rotateX(-12deg) rotateY(30deg); filter: drop-shadow(-26px 40px 30px rgba(0,0,0,.55)); }
-  78% { transform: perspective(500px) translateY(-18px) translateZ(80px) scale(1.36) rotateX(8deg) rotateY(-14deg); filter: drop-shadow(14px 38px 28px rgba(0,0,0,.52)); }
-  100% { transform: perspective(500px) translateY(-14px) translateZ(70px) scale(1.32) rotateX(-6deg) rotateY(8deg); filter: drop-shadow(0 40px 30px rgba(0,0,0,.55)); }
+  0% { transform: perspective(600px) translateY(0) scale(1) rotateX(0) rotateY(0); }
+  40% { transform: perspective(600px) translateY(-10px) scale(1.12) rotateX(3deg) rotateY(-5deg); filter: drop-shadow(0 22px 18px rgba(0,0,0,.42)); }
+  75% { transform: perspective(600px) translateY(-9px) scale(1.17) rotateX(-2deg) rotateY(4deg); filter: drop-shadow(0 26px 20px rgba(0,0,0,.46)); }
+  100% { transform: perspective(600px) translateY(-8px) scale(1.2) rotateX(-2deg) rotateY(2deg); filter: drop-shadow(0 30px 24px rgba(0,0,0,.5)); }
 }
 /* حجم المنتجات في العرض (بيتحدد من JS) */
 body[data-gs] .grid:not(.list) { grid-template-columns: repeat(auto-fill, minmax(min(var(--gmin), 100%), 1fr)) !important; }
