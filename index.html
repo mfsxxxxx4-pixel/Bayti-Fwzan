@@ -621,11 +621,14 @@ body[data-gs] .grid:not(.list) .cap h3 { font-size: calc(18.5px * var(--cs)); }
 /* حركة الصورة المجسمة قبل فتح الكارت */
 .it.pop { z-index: 5; }
 .it.pop .ph { overflow: visible; background: linear-gradient(145deg, color-mix(in srgb, var(--c) 22%, var(--sf2)), color-mix(in srgb, var(--c) 10%, var(--sf))); }
-.it.pop .ph img, .it.pop .ph .lt { animation: phPop 1s cubic-bezier(.2,.8,.2,1) forwards; transform-origin: center 70%; }
+.it.pop .ph img, .it.pop .ph .lt { animation: phPop 1.5s cubic-bezier(.25,.8,.25,1) forwards; transform-origin: center 70%; }
+.it.pop .cat-tag { opacity: 0; transition: opacity .3s; }
 @keyframes phPop {
-  0% { transform: perspective(600px) translateY(0) scale(1) rotateX(0) rotateY(0); }
-  35% { transform: perspective(600px) translateY(-12px) scale(1.14) rotateX(8deg) rotateY(-9deg); filter: drop-shadow(0 26px 22px rgba(0,0,0,.45)); }
-  100% { transform: perspective(600px) translateY(-8px) scale(1.2) rotateX(-4deg) rotateY(6deg); filter: drop-shadow(0 30px 24px rgba(0,0,0,.5)); }
+  0% { transform: perspective(500px) translateY(0) translateZ(0) scale(1) rotateX(0) rotateY(0); }
+  22% { transform: perspective(500px) translateY(-18px) translateZ(60px) scale(1.22) rotateX(16deg) rotateY(-28deg); filter: drop-shadow(0 34px 26px rgba(0,0,0,.5)); }
+  50% { transform: perspective(500px) translateY(-24px) translateZ(90px) scale(1.4) rotateX(-12deg) rotateY(30deg); filter: drop-shadow(-26px 40px 30px rgba(0,0,0,.55)); }
+  78% { transform: perspective(500px) translateY(-18px) translateZ(80px) scale(1.36) rotateX(8deg) rotateY(-14deg); filter: drop-shadow(14px 38px 28px rgba(0,0,0,.52)); }
+  100% { transform: perspective(500px) translateY(-14px) translateZ(70px) scale(1.32) rotateX(-6deg) rotateY(8deg); filter: drop-shadow(0 40px 30px rgba(0,0,0,.55)); }
 }
 /* حجم المنتجات في العرض (بيتحدد من JS) */
 body[data-gs] .grid:not(.list) { grid-template-columns: repeat(auto-fill, minmax(min(var(--gmin), 100%), 1fr)) !important; }
@@ -1644,6 +1647,54 @@ body.hu .toast{bottom:164px}
 .ndx{flex:none;min-height:0;width:36px;height:36px;padding:0 0 3px;font-size:20px;line-height:1;color:var(--mu)}
 .bn.al{flex-wrap:wrap;gap:8px}
 .bn.al .btn{padding:6px 12px;min-height:0}
+
+/* ===== v27: هيدر أصغر + صور كاملة + أوض وتصنيفات من غير سكرول جانبي ===== */
+header { padding: 14px 16px 12px; }
+.brand { gap: 10px; }
+.brand-logo { width: 40px; height: 40px; border-radius: 14px; }
+.brand-logo svg { width: 21px; height: 21px; }
+h1 { font-size: 26px; }
+.sub { font-size: 12.5px; margin-top: 2px; }
+.ib { width: 38px; height: 38px; border-radius: 13px; }
+.hdr-acts { gap: 6px; }
+.search { height: 42px; margin-top: 12px; border-radius: 15px; }
+.stats { margin-top: 10px; padding-top: 10px; font-size: 12.5px; }
+.stats b { font-size: 19px; }
+.tools { margin-top: 10px; gap: 8px; }
+.tl { height: 38px; font-size: 13.5px; border-radius: 13px; }
+
+/* الصورة كاملة جوا الكارت من غير قص */
+.ph img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 8px; box-sizing: border-box; object-fit: contain; object-position: center; }
+.grid.list .ph img { padding: 4px; }
+.cat-tag, body[data-gs] .grid:not(.list) .cat-tag { inset-block-end: auto; inset-block-start: 8px; }
+.dph { aspect-ratio: 4/3; }
+.dph img { padding: 12px; object-fit: contain; }
+
+@media (max-width: 999.98px) {
+  /* الأوض: بتنزل صفوف وأسماءها كاملة */
+  .rooms { position: static; flex-wrap: wrap; overflow: visible; gap: 6px; padding: 10px 16px 6px; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .rt { min-height: 36px; padding: 6px 12px; font-size: 13.5px; white-space: normal; text-align: center; line-height: 1.25; max-width: 100%; }
+  /* التصنيفات: شبكة 5 في الصف، من غير سكرول */
+  .shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 4px; overflow: visible; scroll-snap-type: none; margin: 4px 0; padding: 8px 16px 8px; }
+  .cb { width: auto; min-width: 0; }
+  .cb .ic { width: 50px; height: 50px; border-radius: 17px; }
+  .cb .ic svg { width: 23px; height: 23px; }
+  .cb .lb { max-width: 100%; font-size: 12px; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+}
+
+/* ===== v28: أماكن جوا الأوض ===== */
+.spots { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 16px 8px; }
+.spots[hidden] { display: none; }
+.rt.sp { min-height: 32px; padding: 4px 11px; font-size: 12.5px; white-space: normal; background: var(--sf2); box-shadow: none; }
+.rt.sp[aria-pressed=true] { background: var(--ac); color: var(--on, #fff); border-color: var(--ac); }
+.rt.sp[aria-pressed=true] sup { background: rgba(255,255,255,.22); color: inherit; }
+.rt.add.sp { background: var(--ac-soft); }
+.spots .spadd { flex: 1 1 100%; margin: 0; }
+@media (min-width: 1000px) {
+  .spots { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 3px; padding: 0 14px 6px 0; }
+  .rt.sp { width: 100%; min-height: 34px; background: none; }
+  .rt.sp[aria-pressed=true] { background: var(--ac-soft); color: var(--ac); border-color: transparent; }
+}
 </style>
 </head>
 <body>
@@ -1696,6 +1747,7 @@ body.hu .toast{bottom:164px}
   <!-- Sidebar / Sticky Filters -->
   <aside class="side">
     <nav class="rooms" id="rooms" aria-label="الأوض"></nav>
+    <nav class="spots" id="spots" hidden></nav>
     <section class="shelf" id="shelf" aria-label="التصنيفات"></section>
   </aside>
 
@@ -1799,7 +1851,7 @@ body.hu .toast{bottom:164px}
     <div id="eb" hidden>
       <div class="two">
         <div class="f"><label for="ep">تاريخ الإنتاج</label><input id="ep" type="date"></div>
-        <div class="f"><label for="ed">مدة الصلاحية</label><select id="ed"><option value="3">3 شهور</option><option value="6">6 شهور</option><option value="9">9 شهور</option><option value="12">سنة</option><option value="24">سنتين</option><option value="c">قيمة تانية…</option></select></div>
+        <div class="f"><label for="ed">مدة الصلاحية</label><select id="ed"><option value="1">شهر</option><option value="3">3 شهور</option><option value="6">6 شهور</option><option value="9">9 شهور</option><option value="12">سنة</option><option value="24">سنتين</option><option value="c">قيمة تانية…</option></select></div>
       </div>
       <div class="two" id="ec" hidden>
         <div class="f"><label for="en">العدد</label><input id="en" type="number" min="1" value="1" inputmode="numeric"></div>
@@ -2099,7 +2151,7 @@ body.hu .toast{bottom:164px}
       <div id="beb" hidden>
         <div class="two">
           <div class="f"><label for="bep">تاريخ الإنتاج</label><input id="bep" type="date"></div>
-          <div class="f"><label for="bed">مدة الصلاحية</label><select id="bed"><option value="3">3 شهور</option><option value="6">6 شهور</option><option value="9">9 شهور</option><option value="12">سنة</option><option value="24">سنتين</option><option value="c">قيمة تانية…</option></select></div>
+          <div class="f"><label for="bed">مدة الصلاحية</label><select id="bed"><option value="1">شهر</option><option value="3">3 شهور</option><option value="6">6 شهور</option><option value="9">9 شهور</option><option value="12">سنة</option><option value="24">سنتين</option><option value="c">قيمة تانية…</option></select></div>
         </div>
         <div class="two" id="bec" hidden>
           <div class="f"><label for="ben">العدد</label><input id="ben" type="number" min="1" value="1" inputmode="numeric"></div>
@@ -2222,6 +2274,7 @@ const cinfo = c => {
 };
 
 let items = [], cats = Object.keys(BASE), cic = {}, rooms = [], arch = [], needs = [], pendingNeed = '';
+let spot = '', spAdd = false;
 let room = '', cat = '', q = '', armed = '', armT, cur = null, photo = '', lpic = '', tgt = '';
 let specs = [], serials = [], fRoom = '', fSpot = '', db = null, delArm = false, cdel = '', rdel = '', cpk = 'box';
 let scn = null, smode = '', slock = false;
@@ -2241,6 +2294,8 @@ function placesOf(i) {
 }
 const place = i => { const p = placesOf(i); return p.length > 1 ? p.map(x => `${x.t || 'بدون مكان'} (×${x.q})`).join(' + ') : (p[0] ? p[0].t : ''); };
 const inRoom = (i, r) => i.room === r || (i.locs || []).some(l => l.room === r);
+const inSpot = (i, r, sp) => (i.room === r && i.spot === sp) || (i.locs || []).some(l => l.room === r && l.spot === sp);
+const inScope = i => (!room || inRoom(i, room)) && (!room || !spot || inSpot(i, room, spot));
 function fixLocs(i) {
   if (!Array.isArray(i.locs)) return;
   let left = Math.max(0, +i.qty || 0);
@@ -2384,7 +2439,9 @@ const match = (i, v) => v === '!exp' ? soon(i) : v === '!low' ? isLow(i) : i.cat
 
 function render() {
   const cl = [...new Set([...cats, ...items.map(i => i.cat).filter(Boolean)])];
-  const sco = items.filter(i => !room || inRoom(i, room));
+  const rObj = roomOf(room);
+  if (!rObj || !rObj.spots.includes(spot)) spot = '';
+  const sco = items.filter(inScope);
   const ns = sco.filter(soon).length;
   const nl = sco.filter(isLow).length;
   if (cat === '!exp' && !ns) cat = '';
@@ -2395,6 +2452,20 @@ function render() {
     `<button class="rt" data-r="" aria-pressed="${!room}">كل الأوض<sup>${items.length}</sup></button>` +
     rooms.map(r => `<button class="rt" data-r="${r.id}" aria-pressed="${room === r.id}">${esc(r.name)}<sup>${items.filter(i => inRoom(i, r.id)).length}</sup></button>`).join('') +
     '<button class="rt add" data-rm="1">+ أوضة</button>';
+
+  // Spots inside the selected room
+  const spEl = $('#spots'), oldIn = $('#spin'), oldVal = oldIn ? oldIn.value : '', hadFocus = !!oldIn && document.activeElement === oldIn;
+  if (rObj) {
+    spEl.hidden = false;
+    spEl.setAttribute('aria-label', 'الأماكن جوه ' + rObj.name);
+    spEl.innerHTML = `<button class="rt sp" data-s="" aria-pressed="${!spot}">كل الأماكن</button>` +
+      rObj.spots.map(x => `<button class="rt sp" data-s="${esc(x)}" aria-pressed="${spot === x}">${esc(x)}<sup>${items.filter(i => inSpot(i, rObj.id, x)).length}</sup></button>`).join('') +
+      (spAdd
+        ? `<div class="cadd spadd"><input id="spin" placeholder="مكان جديد في ${esc(rObj.name)} (دولاب، رف، درج…)" aria-label="مكان جديد"><button class="btn" type="button" data-spok="1" style="flex:none;padding:0 18px">إضافة</button></div>`
+        : '<button class="rt add sp" data-spadd="1">+ مكان</button>');
+    const ni = $('#spin');
+    if (ni) { ni.value = oldVal; if (hadFocus) ni.focus(); }
+  } else { spEl.hidden = true; spEl.innerHTML = ''; spAdd = false; }
 
   // Categories Shelf
   const b = (v, l, k, c, n) => `<button class="cb" data-c="${esc(v)}" aria-pressed="${cat === v}" style="--c:${c};--an:${ANIM[k] || 'hop'}"><span class="ic">${ico(k)}</span><span class="lb">${esc(l)}</span><em>${n}</em></button>`;
@@ -2491,7 +2562,7 @@ function render() {
 function tray(v) {
   const el = $('#tray');
   if (!v) { el.classList.remove('on'); return; }
-  const l = items.filter(i => (!room || inRoom(i, room)) && match(i, v)).slice(0, 14);
+  const l = items.filter(i => inScope(i) && match(i, v)).slice(0, 14);
   el.innerHTML = l.length
     ? l.map(i => {
         const f = cinfo(i.cat);
@@ -2517,7 +2588,30 @@ $('#rooms').onclick = e => {
   if (!b) return;
   if (b.dataset.rm) { openRooms(); return; }
   room = b.dataset.r;
+  spot = '';
+  spAdd = false;
   render();
+};
+$('#spots').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.spadd) { spAdd = true; render(); const n = $('#spin'); if (n) n.focus(); return; }
+  if (b.dataset.spok) {
+    const inp = $('#spin'), v = inp.value.trim(), r = roomOf(room);
+    if (!r) return;
+    if (!v) { fe(inp, 'اكتب اسم المكان'); return; }
+    if (r.spots.includes(v)) { fe(inp, 'المكان ده موجود'); return; }
+    r.spots.push(v); spot = v; spAdd = false;
+    save(); render();
+    if ($('#ov').classList.contains('on')) spcUI();
+    return;
+  }
+  if (b.dataset.s != null) { spot = b.dataset.s; render(); }
+};
+$('#spots').onkeydown = e => {
+  if (e.target.id !== 'spin') return;
+  if (e.key === 'Enter') { e.preventDefault(); $('#spots [data-spok]').click(); }
+  else if (e.key === 'Escape') { spAdd = false; render(); }
 };
 $('#q').oninput = e => { q = e.target.value; render(); };
 
@@ -2559,7 +2653,7 @@ $('#grid').onclick = e => {
   if (card && p.classList.contains('ph') && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     if (card.classList.contains('pop')) return;
     card.classList.add('pop');
-    setTimeout(() => { card.classList.remove('pop'); openDetails(p.dataset.d); }, 1000);
+    setTimeout(() => { card.classList.remove('pop'); openDetails(p.dataset.d); }, 1500);
     return;
   }
   openDetails(p.dataset.d);
@@ -2616,7 +2710,7 @@ function addSpot() {
   if (!v) return true;
   const r = roomOf(fRoom);
   if (!r) { fe($('#sn'), 'اختار الأوضة الأول'); return false; }
-  if (!r.spots.includes(v)) r.spots.push(v);
+  if (!r.spots.includes(v)) { r.spots.push(v); save(); }
   fSpot = v;
   $('#sn').value = '';
   spcUI();
@@ -2693,7 +2787,7 @@ function openForm(id, back) {
   clearAllFe($('#ov'));
   cur = id ? items.find(i => i.id === id) : null;
   delArm = false;
-  const i = cur || { name: '', cat: cat && !cat.startsWith('!') ? cat : '', qty: 1, room: room, spot: '', where: '', desc: '', specs: [], img: '', lpic: '', serials: [] };
+  const i = cur || { name: '', cat: cat && !cat.startsWith('!') ? cat : '', qty: 1, room: room, spot: room ? spot : '', where: '', desc: '', specs: [], img: '', lpic: '', serials: [] };
   photo = i.img || '';
   lpic = i.lpic || '';
   specs = (i.specs || []).map(s => ({ ...s }));
@@ -2758,9 +2852,11 @@ $('#cn').onclick = closeForm;
 
 /* ===== الأماكن والدفعات: كل مكان بكميته وسعره وصلاحيته وصورته ومصدره لوحده ===== */
 let fLots = [], lotIdx = 0;
-const XD = ['3', '6', '9', '12', '24'];
+const XD = ['1', '3', '6', '9', '12', '24'];
+const xdTxt = m => m === '1' ? 'شهر' : m === '12' ? 'سنة' : m === '24' ? 'سنتين' : m + ' شهور';
+const lotDur = l => l.xd === 'c' ? { n: Math.max(1, parseInt(l.xn) || 1), u: l.xu || 'd' } : { n: +l.xd, u: 'm' };
 const addM = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setMonth(d.getMonth() + n); return iso(d); };
-const newLot = o => ({ id: uid(), q: 1, room: '', spot: '', where: '', lpic: '', xp: '', xd: '', xe: '', o: '', p: '', s: '', d: iso(new Date()), sp: '', bid: '', ...o });
+const newLot = o => ({ id: uid(), q: 1, room: '', spot: '', where: '', lpic: '', xp: '', xd: '', xn: '', xu: 'd', xe: '', o: '', p: '', s: '', d: iso(new Date()), sp: '', bid: '', ...o });
 function mkLots(i) {
   const ex = (i.locs || []).filter(l => l && l.q > 0), buys = i.buys || [];
   const legacy = !i.mbid && !ex.some(l => l.bid) ? lastOf(buys) : null;
@@ -2768,7 +2864,7 @@ function mkLots(i) {
     const b = buys.find(x => x.id === bid) || (main ? legacy : null);
     const e0 = main ? src.exp : (src.exp === undefined ? i.exp : src.exp), e = e0 && e0.end ? e0 : null;
     return newLot({ id: src.id || uid(), q, room: src.room || '', spot: src.spot || '', where: src.where || src.loc || '', lpic: src.lpic || '',
-      xp: e ? e.prod || '' : '', xd: e && e.u === 'm' && XD.includes(String(e.dur)) ? String(e.dur) : '', xe: e ? e.end : '',
+      xp: e ? e.prod || '' : '', xd: e && e.u === 'm' && XD.includes(String(e.dur)) ? String(e.dur) : (e && e.prod && e.dur === 'c' && calcEnd(e.prod, { n: e.n, u: e.u }) === e.end ? 'c' : ''), xn: e && e.dur === 'c' ? String(e.n || 1) : '', xu: e && e.dur === 'c' && e.u ? e.u : 'd', xe: e ? e.end : '',
       o: b && b.o != null ? String(b.o) : '', p: b && b.p != null ? String(b.p) : '', s: b ? b.s || '' : '', d: b ? b.d : iso(new Date()), sp: sp != null ? String(sp) : '', bid: b ? b.id : '' });
   };
   const main = Math.max(0, (+i.qty || 0) - ex.reduce((a, l) => a + l.q, 0));
@@ -2802,9 +2898,12 @@ function lotsUI() {
     <div class="f"><label>الأوضة</label><select data-k="room">${op('', rooms.length ? '— اختار —' : 'ضيف أوضة الأول', !l.room)}${rooms.map(x => op(x.id, x.name, x.id === l.room)).join('')}</select></div></div>
     <div class="two"><div class="f"><label>المكان جوه الأوضة</label><select data-k="spot">${op('', 'من غير مكان محدد', !l.spot)}${spots.map(x => op(x, x, x === l.spot)).join('')}${l.spot && !spots.includes(l.spot) ? op(l.spot, l.spot, true) : ''}</select></div>
     <div class="f"><label>فين بالظبط؟</label><input data-k="where" value="${esc(l.where)}" placeholder="مثلاً: الرف التاني، ورا علبة الشاي"></div></div>
+    <div class="cadd lotns"><input data-ns maxlength="40" autocomplete="off" placeholder="${l.room ? 'مكان جديد جوه ' + esc((r || {}).name || '') + ' (دولاب، رف، درج…)' : 'اختار الأوضة الأول عشان تضيف مكان'}" aria-label="مكان جديد"><button class="btn" type="button" data-nsa="${n}" style="flex:none;padding:0 18px">إضافة</button></div>
     <label>صورة مكانها وسط إيه</label><button type="button" class="pick sm" data-lp="${n}" aria-label="صورة المكان">${l.lpic ? `<img src="${esc(l.lpic)}" alt="">` : cam}</button>
     <div class="two"><div class="f"><label>تاريخ الإنتاج</label><input data-k="xp" type="date" value="${esc(l.xp)}"></div>
-    <div class="f"><label>مدة الصلاحية</label><select data-k="xd">${op('', 'تاريخ انتهاء مباشر', !l.xd)}${XD.map(m => op(m, m === '12' ? 'سنة' : m === '24' ? 'سنتين' : m + ' شهور', m === l.xd)).join('')}</select></div></div>
+    <div class="f"><label>مدة الصلاحية</label><select data-k="xd">${op('', 'تاريخ انتهاء مباشر', !l.xd)}${XD.map(m => op(m, xdTxt(m), m === l.xd)).join('')}${op('c', 'قيمة تانية… (يوم / أسبوع / شهر / سنة)', l.xd === 'c')}</select></div></div>
+    ${l.xd === 'c' ? `<div class="two"><div class="f"><label>العدد</label><input data-k="xn" type="number" min="1" inputmode="numeric" value="${esc(l.xn || '1')}"></div>
+    <div class="f"><label>الوحدة</label><select data-k="xu">${[['d', 'يوم'], ['w', 'أسبوع'], ['m', 'شهر'], ['y', 'سنة']].map(([v, t]) => op(v, t, (l.xu || 'd') === v)).join('')}</select></div></div>` : ''}
     <div class="f"><label>تاريخ انتهاء الصلاحية</label><input data-k="xe" type="date" value="${esc(l.xe)}"></div>
     <div class="two"><div class="f"><label>سعر الشراء قبل الخصم</label><input data-k="o" inputmode="decimal" autocomplete="off" value="${esc(l.o)}" placeholder="مثلاً: 120"></div>
     <div class="f"><label>سعر الشراء بعد الخصم</label><input data-k="p" inputmode="decimal" autocomplete="off" value="${esc(l.p)}" placeholder="اللي دفعته فعلاً"></div></div>
@@ -2821,17 +2920,35 @@ $('#lots').addEventListener('input', e => {
   if (!sec || !k) return;
   const l = fLots[[...$('#lots').children].indexOf(sec)];
   if (!l) return;
+  const wasCustom = k === 'xd' && l.xd === 'c';
   l[k] = t.value;
   if (k === 'room') { l.spot = ''; lotsUI(); return; }
-  if ((k === 'xp' || k === 'xd') && l.xp && l.xd) { l.xe = addM(l.xp, +l.xd); sec.querySelector('[data-k="xe"]').value = l.xe; }
-  if (k === 'xe' && l.xd) { l.xd = ''; sec.querySelector('[data-k="xd"]').value = ''; }
+  if (k === 'xd' && l.xd === 'c') { l.xn = l.xn || '1'; l.xu = l.xu || 'd'; }
+  if (['xp', 'xd', 'xn', 'xu'].includes(k) && l.xp && l.xd) { l.xe = calcEnd(l.xp, lotDur(l)); sec.querySelector('[data-k="xe"]').value = l.xe; }
+  if (k === 'xd' && (l.xd === 'c' || wasCustom)) { lotsUI(); return; }
+  if (k === 'xe' && l.xd) { const wc = l.xd === 'c'; l.xd = ''; if (wc) { lotsUI(); return; } sec.querySelector('[data-k="xd"]').value = ''; }
   lotPv(sec, l);
   totUI();
 });
 $('#lots').addEventListener('click', e => {
-  const r = e.target.closest('[data-lrm]'), p = e.target.closest('[data-lp]');
+  const r = e.target.closest('[data-lrm]'), p = e.target.closest('[data-lp]'), na = e.target.closest('[data-nsa]');
+  if (na) { addLotSpot(+na.dataset.nsa, na.closest('.lotns').querySelector('[data-ns]')); return; }
   if (r) { fLots.splice(+r.dataset.lrm, 1); lotsUI(); }
   else if (p) { lotIdx = +p.dataset.lp; pick('lotp'); }
+});
+/* مكان جديد جوه الأوضة: بيتخزن في أماكن الأوضة وبيظهر في كل الاختيارات */
+function addLotSpot(n, inp) {
+  const l = fLots[n], v = inp.value.trim(), r = l && roomOf(l.room);
+  if (!r) { fe(inp, 'اختار الأوضة الأول'); return; }
+  if (!v) { fe(inp, 'اكتب اسم المكان'); return; }
+  const ex = r.spots.find(x => x.toLowerCase() === v.toLowerCase());
+  if (!ex) { r.spots.push(v); save(); render(); }
+  l.spot = ex || v;
+  lotsUI();
+  toast(ex ? 'المكان ده موجود، اتختار' : `اتضاف "${v}" لأماكن ${r.name}`);
+}
+$('#lots').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('[data-ns]')) { e.preventDefault(); e.target.closest('.lotns').querySelector('[data-nsa]').click(); }
 });
 $('#lota').onclick = () => {
   const last = fLots[fLots.length - 1] || {};
@@ -2844,7 +2961,7 @@ $('#lota').onclick = () => {
 $('#lotr').onclick = () => openRooms();
 { const _r = rcUI, _s = spcUI; rcUI = function () { _r(); lotsUI(); }; spcUI = function () { _s(); lotsUI(); }; }
 function applyLots(t, L) {
-  const expOf = l => l.xe ? { prod: l.xp || '', dur: l.xd || 'c', n: l.xd ? +l.xd : 1, u: 'm', end: l.xe } : null;
+  const expOf = l => l.xe ? (l.xd ? { prod: l.xp || '', dur: l.xd, ...lotDur(l), end: l.xe } : { prod: l.xp || '', dur: 'c', n: 1, u: 'm', end: l.xe }) : null;
   L.forEach(l => {
     const o = toNum(l.o), p = toNum(l.p), st = String(l.s || '').trim();
     if (o == null && p == null && !st) return;
@@ -3071,7 +3188,7 @@ function uview(step, id, pi) {
   } else if (step === 'how') {
     const i = items.find(x => x.id === uSel.id);
     if (!i) return;
-    el.innerHTML = `<p><b>${esc(i.name)}</b><br><span class="hint">وحدة واحدة هتتخصم من المخزون. إيه اللي حصل لها؟</span></p>
+    el.innerHTML = `<p><b>${esc(i.name)}</b><br><span class="hint">${(() => { const p = placesOf(i)[uSel.pi]; if (!p) return ''; const d = dlx(p.exp); return 'من: ' + (esc(p.t) || 'بدون مكان محدد') + (d === null ? '' : ' · ' + (d < 0 ? 'منتهية من ' + (-d) + ' يوم' : 'باقي ' + d + ' يوم')) + '<br>'; })()}وحدة واحدة هتتخصم من المخزون. إيه اللي حصل لها؟</span></p>
     <button class="big" type="button" data-uh="use"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><div><b>استخدمتها</b><span>تتسجل في سجل الاستخدام</span></div></button>
     <button class="big" type="button" data-uh="sell"><svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c-.8-1.2-2.4-2-4.5-2-2.6 0-4 1.2-4 3 0 4.2 9 2.2 9 6.5 0 1.8-1.6 3-4.5 3-2.2 0-3.8-.8-4.7-2.2"/></svg><div><b>بعتها</b><span>سجّل سعر البيع</span></div></button>`;
   } else if (step === 'price') {
@@ -3086,10 +3203,11 @@ function uview(step, id, pi) {
     $('#usp').focus(); $('#usp').select();
   } else if (step === 'batch') {
     const i = items.find(x => x.id === id), f = cinfo(i.cat);
-    el.innerHTML = `<p><b>${esc(i.name)}</b><br><span class="hint">الوحدات الموجودة (${i.qty}). اختار أنهي مكان خدت منه:</span></p>` + placesOf(i).map((x, k) => {
+    const best = fefo(i);
+    el.innerHTML = `<p><b>${esc(i.name)}</b>${uScan ? ` <span class="hint">· باركود ${esc(uScan)}</span>` : ''}<br><span class="hint">المنتج ده موجود في ${placesOf(i).length} أماكن بصلاحيات مختلفة (${i.qty} وحدة). اختار أنهي واحدة خدتها:</span></p>` + placesOf(i).map((x, k) => {
       const d = dlx(x.exp);
       const ex = d === null ? 'من غير صلاحية' : d < 0 ? 'منتهية من ' + (-d) + ' يوم' : d === 0 ? 'بتنتهي النهاردة' : d <= 30 ? 'باقي ' + d + ' يوم' : 'تنتهي ' + fd(x.exp.end, { day: 'numeric', month: 'short', year: 'numeric' });
-      return `<button class="ur" type="button" data-ub="${k}" data-ui="${id}" style="--c:${f.c}"><span class="im">${x.lpic ? `<img src="${esc(x.lpic)}" alt="">` : ico(f.k)}</span><div><b>${esc(x.t) || 'بدون مكان محدد'}</b><small${d !== null && d <= 30 ? ' style="color:var(--' + (d < 0 ? 'er' : 'wr') + ')"' : ''}>${ex}</small></div><b>×${x.q}</b></button>`;
+      return `<button class="ur" type="button" data-ub="${k}" data-ui="${id}" style="--c:${f.c}"><span class="im">${x.lpic ? `<img src="${esc(x.lpic)}" alt="">` : ico(f.k)}</span><div><b>${esc(x.t) || 'بدون مكان محدد'}</b><small${d !== null && d <= 30 ? ' style="color:var(--' + (d < 0 ? 'er' : 'wr') + ')"' : ''}>${ex}${k === best && x.exp && x.exp.end ? ' · الأقرب انتهاءً' : ''}</small></div><b>×${x.q}</b></button>`;
     }).join('');
   }
 }
@@ -3112,6 +3230,7 @@ function useApply(id, s, pi, price) {
   if (i.qty <= 0) { toast('الكمية خلصت'); return; }
   const pl = placesOf(i), p = pl[pi] || pl[fefo(i)];
   consumeFrom(i, p);
+  uScan = '';
   if (s) { const k = (i.serials || []).indexOf(s); if (k >= 0) i.serials.splice(k, 1); }
   const le = { t: Date.now(), s: s || '', p: p ? p.t || '' : '' };
   if (price != null) le.v = price;
@@ -3122,7 +3241,13 @@ function useApply(id, s, pi, price) {
   $('#uov').classList.remove('on');
   toast(price != null ? `اتسجل بيع ${i.name} بـ ${money(price)}، فاضل ${i.qty}` : `اتسجل استخدام ${i.name}، فاضل ${i.qty}`);
 }
-let uSel = { id: '', s: '', pi: 0 };
+let uSel = { id: '', s: '', pi: 0 }, uScan = '';
+function useScanStart(i, c) {
+  uScan = c;
+  $('#uov').classList.add('on');
+  if (placesOf(i).length > 1) uview('batch', i.id);
+  else useAsk(i.id, c, 0);
+}
 function useAsk(id, s, pi) {
   uSel = { id, s: s || '', pi: pi || 0 };
   $('#uov').classList.add('on');
@@ -3139,6 +3264,7 @@ function useStep(i, pi) {
   else useAsk(i.id, g.length ? g[0][0] : '', pi);
 }
 function useStart(i) {
+  uScan = '';
   if (!i) return;
   if (i.qty <= 0) { toast('الكمية خلصت'); return; }
   $('#uov').classList.add('on');
@@ -3150,11 +3276,11 @@ function useBySerial(c) {
   if (!all.length) { toast('السيريال ده مش مسجل في الجرد'); return; }
   const l = all.filter(x => x.qty > 0);
   if (!l.length) { toast('الكمية خلصت'); return; }
-  if (l.length === 1) { useAsk(l[0].id, c, fefo(l[0])); return; }
-  $('#ub').innerHTML = `<p><span class="hint">الباركود ${esc(c)} مسجل على أكتر من منتج. أنهي واحد استخدمتها؟</span></p><div class="opts">${l.map(i => `<button class="opt" type="button" data-us="${esc(c)}" data-ui="${i.id}" data-up="${fefo(i)}">${esc(i.name)}</button>`).join('')}</div>`;
+  if (l.length === 1) { useScanStart(l[0], c); return; }
+  $('#ub').innerHTML = `<p><span class="hint">الباركود ${esc(c)} مسجل على أكتر من منتج. أنهي واحد استخدمتها؟</span></p><div class="opts">${l.map(i => `<button class="opt" type="button" data-scn="${esc(c)}" data-ui="${i.id}">${esc(i.name)}</button>`).join('')}</div>`;
   $('#uov').classList.add('on');
 }
-$('#use').onclick = () => { uview('home'); $('#uov').classList.add('on'); };
+$('#use').onclick = () => { uScan = ''; uview('home'); $('#uov').classList.add('on'); };
 $('#ucl').onclick = () => $('#uov').classList.remove('on');
 $('#ub').onclick = e => {
   const u = e.target.closest('[data-u]');
@@ -3170,8 +3296,10 @@ $('#ub').onclick = e => {
     return;
   }
   if (e.target.closest('#usok')) { usConfirm(); return; }
+  const sc = e.target.closest('[data-scn]');
+  if (sc) { const i = items.find(x => x.id === sc.dataset.ui); if (i) useScanStart(i, sc.dataset.scn); return; }
   const bt = e.target.closest('[data-ub]');
-  if (bt) { const i = items.find(x => x.id === bt.dataset.ui); if (i) useStep(i, +bt.dataset.ub); return; }
+  if (bt) { const i = items.find(x => x.id === bt.dataset.ui); if (i) { if (uScan) useAsk(i.id, uScan, +bt.dataset.ub); else useStep(i, +bt.dataset.ub); } return; }
   const s = e.target.closest('[data-us]');
   if (s) { useAsk(s.dataset.ui, s.dataset.us, +(s.dataset.up || 0)); return; }
   const p = e.target.closest('[data-ui]');
@@ -3735,7 +3863,7 @@ const sId = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : '';
 function cleanExp(e) {
   if (!e || typeof e !== 'object') return null;
   const end = sDate(e.end);
-  return end ? { prod: sDate(e.prod), dur: ['3', '6', '9', '12', '24', 'c'].includes(String(e.dur)) ? String(e.dur) : 'c', n: Math.min(999, Math.max(1, Math.floor(+e.n) || 1)), u: ['d', 'w', 'm', 'y'].includes(e.u) ? e.u : 'm', end } : null;
+  return end ? { prod: sDate(e.prod), dur: ['1', '3', '6', '9', '12', '24', 'c'].includes(String(e.dur)) ? String(e.dur) : 'c', n: Math.min(999, Math.max(1, Math.floor(+e.n) || 1)), u: ['d', 'w', 'm', 'y'].includes(e.u) ? e.u : 'm', end } : null;
 }
 function cleanBuys(a) {
   const seen = new Set(), out = [];
@@ -3788,7 +3916,7 @@ function cleanBackup(d) {
     let exp = null;
     if (e && typeof e === 'object') {
       const end = sDate(e.end);
-      if (end) exp = { prod: sDate(e.prod), dur: ['3', '6', '9', '12', '24', 'c'].includes(String(e.dur)) ? String(e.dur) : 'c', n: Math.min(999, Math.max(1, Math.floor(+e.n) || 1)), u: ['d', 'w', 'm', 'y'].includes(e.u) ? e.u : 'm', end };
+      if (end) exp = { prod: sDate(e.prod), dur: ['1', '3', '6', '9', '12', '24', 'c'].includes(String(e.dur)) ? String(e.dur) : 'c', n: Math.min(999, Math.max(1, Math.floor(+e.n) || 1)), u: ['d', 'w', 'm', 'y'].includes(e.u) ? e.u : 'm', end };
     }
     items.push({
       id, name,
@@ -4588,7 +4716,7 @@ function bpUI() { $('#bpv').innerHTML = pvText(toNum($('#bo').value), toNum($('#
 /* ---- purchase sheet: expiry / place / barcodes of the new units ---- */
 let bRoom = '', bSpot = '', bepT = false;
 const EXU = { d: 'يوم', w: 'أسبوع', m: 'شهر', y: 'سنة' };
-const expDurTxt = x => x.dur === 'c' ? `${x.n} ${EXU[x.u] || ''}` : ({ 3: '3 شهور', 6: '6 شهور', 9: '9 شهور', 12: 'سنة', 24: 'سنتين' }[x.dur] || `${x.n} ${EXU[x.u] || ''}`);
+const expDurTxt = x => x.dur === 'c' ? `${x.n} ${EXU[x.u] || ''}` : ({ 1: 'شهر', 3: '3 شهور', 6: '6 شهور', 9: '9 شهور', 12: 'سنة', 24: 'سنتين' }[x.dur] || `${x.n} ${EXU[x.u] || ''}`);
 const bnu = () => { const dur = $('#bed').value, c = dur === 'c'; return { dur, n: c ? Math.max(1, parseInt($('#ben').value) || 1) : +dur, u: c ? $('#beu').value : 'm' }; };
 const bexp = () => { const prod = $('#bep').value, x = bnu(); return { prod, ...x, end: prod ? calcEnd(prod, x) : '' }; };
 function bevUI() {
@@ -4600,7 +4728,7 @@ function bevUI() {
 function bsetExp(x, prod) {
   $('#beo').checked = !!x;
   $('#bep').value = prod || iso(new Date());
-  $('#bed').value = x && ['3', '6', '9', '12', '24', 'c'].includes(String(x.dur)) ? String(x.dur) : (x ? 'c' : '12');
+  $('#bed').value = x && ['1', '3', '6', '9', '12', '24', 'c'].includes(String(x.dur)) ? String(x.dur) : (x ? 'c' : '12');
   $('#ben').value = x?.n || 1;
   $('#beu').value = x?.u || 'm';
   bevUI();
