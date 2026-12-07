@@ -1694,6 +1694,24 @@ h1 { font-size: 26px; }
   .rt.sp { width: 100%; min-height: 34px; background: none; }
   .rt.sp[aria-pressed=true] { background: var(--ac-soft); color: var(--ac); border-color: transparent; }
 }
+
+/* ===== v32: قائمة التصنيفات المنسدلة (دوس في أي مكان في الشريط أو السهم) ===== */
+.cbx{position:relative}
+.cbx>input{padding-inline-end:46px;cursor:pointer}
+.cbx .cbt{position:absolute;inset-block:0;inset-inline-end:0;width:46px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--mu);cursor:pointer;border-radius:16px}
+.cbx .cbt svg{width:20px;height:20px;transition:transform .2s}
+.cbx.open .cbt svg{transform:rotate(180deg)}
+.cbp{position:fixed;z-index:90;background:var(--sf);border:1px solid var(--ln);border-radius:16px;box-shadow:0 18px 40px -12px rgba(0,0,0,.35);overflow-y:auto;overscroll-behavior:contain;padding:6px;display:none}
+.cbp.on{display:block}
+.cbp button{display:flex;width:100%;align-items:center;gap:10px;text-align:start;padding:11px 12px;border:0;background:none;border-radius:12px;font:inherit;color:var(--tx);cursor:pointer;min-height:44px}
+.cbp button:hover,.cbp button.hl{background:var(--ac-soft)}
+.cbp button[aria-selected=true]{color:var(--ac);font-weight:700}
+.cbp .cbe{padding:12px;color:var(--mu);font-size:13.5px}
+
+/* ===== v33: أزرار الحفظ/المسح/الإلغاء ثابتة تحت في كل الشيتات ===== */
+.sheet:has(> .act:last-child){padding-bottom:0}
+.sheet > .act{position:sticky;bottom:0;z-index:6;margin-top:18px;margin-inline:-22px;padding:12px 22px calc(14px + env(safe-area-inset-bottom,0px));margin-bottom:0;background:var(--sf);border-top:1px solid var(--ln)}
+@media (min-width:640px){.sheet > .act{border-radius:0 0 32px 32px}}
 </style>
 </head>
 <body>
@@ -1725,7 +1743,7 @@ h1 { font-size: 26px; }
 
     <div class="search">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="دوّر على اسم أو مكان أو سيريال…" aria-label="بحث">
+      <input id="q" type="search" name="bayti-q" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="دوّر على اسم أو مكان أو سيريال…" aria-label="بحث">
       <kbd class="kb">/</kbd>
     </div>
 
@@ -1797,7 +1815,7 @@ h1 { font-size: 26px; }
     <div class="f"><label for="nm">اسم المنتج</label><input id="nm" maxlength="80" placeholder="مثلاً: شاي أخضر، شاحن آيفون، مفك…" autocomplete="off"></div>
     <div id="nmsg" class="note" hidden></div>
     <div class="two">
-      <div class="f" style="grid-column:1/-1"><label for="ct">التصنيف</label><input id="ct" list="cl" placeholder="أكل، ألعاب، مكتب…"></div>
+      <div class="f" style="grid-column:1/-1"><label for="ct">التصنيف</label><input id="ct" autocomplete="off" placeholder="أكل، ألعاب، مكتب…"></div>
       <div class="f" style="display:none"><label for="qt">الكمية</label><input id="qt" type="number" min="0" inputmode="numeric" value="1"><small class="hint" id="qth" hidden>لو زوّدت الكمية هتظهر نافذة تسجّل مكان وصلاحية وسعر الوحدات الجديدة.</small></div>
       <div class="f" style="grid-column:1/-1"><label for="mn">أقل عدد احتياطي (اختياري)</label><input id="mn" type="number" min="0" inputmode="numeric" placeholder="مثلاً: 2. هننبّهك لما الكمية توصل له أو تقل عنه"></div>
     </div>
@@ -2055,7 +2073,7 @@ h1 { font-size: 26px; }
     <div id="rpsum"></div>
     <div class="chips" id="rptab" style="margin-top:16px"></div>
     <div class="arbar" id="rpctl">
-      <div class="f" style="flex:1;margin:0"><input id="rpq" type="search" placeholder="دوّر على منتج أو محل…" aria-label="بحث في التقرير"></div>
+      <div class="f" style="flex:1;margin:0"><input id="rpq" type="search" name="bayti-rpq" autocomplete="off" data-lpignore="true" placeholder="دوّر على منتج أو محل…" aria-label="بحث في التقرير"></div>
       <select class="so" id="rpso" aria-label="ترتيب المنتجات"><option value="sp">الأكتر صرفًا</option><option value="cnt">الأكتر مرات شراء</option><option value="qty">الأكتر كمية</option><option value="nm">بالاسم (أ - ي)</option></select>
     </div>
     <div id="rpbody"></div>
@@ -2069,7 +2087,7 @@ h1 { font-size: 26px; }
     <h2 id="art">المنتهى</h2>
     <p class="hint" style="margin:-8px 0 12px">أي منتج بتمسحه من الجرد بيفضل هنا بصورته وأسعاره ومشترياته، لحد ما تشتريه تاني.</p>
     <div class="arbar">
-      <div class="f" style="flex:1;margin:0"><input id="aq" type="search" placeholder="دوّر في المنتهى (اسم، تصنيف، محل)…" aria-label="بحث في المنتهى"></div>
+      <div class="f" style="flex:1;margin:0"><input id="aq" type="search" name="bayti-aq" autocomplete="off" data-lpignore="true" placeholder="دوّر في المنتهى (اسم، تصنيف، محل)…" aria-label="بحث في المنتهى"></div>
     </div>
     <div class="arbar">
       <select class="so" id="aso" aria-label="ترتيب المنتهى"><option value="new">الأحدث مسحًا</option><option value="name">بالاسم (أ - ي)</option><option value="cnt">الأكتر مرات شراء</option><option value="sp">الأكتر صرفًا</option></select>
@@ -2100,7 +2118,7 @@ h1 { font-size: 26px; }
     <h2 id="aet">منتج في المنتهى</h2>
     <button class="pick" id="aepk" type="button" aria-label="صورة المنتج"></button>
     <div class="f"><label for="aenm">اسم المنتج</label><input id="aenm" maxlength="80" placeholder="مثلاً: شاي ليبتون 100 كيس"></div>
-    <div class="f"><label for="aect">التصنيف</label><input id="aect" list="cl" placeholder="أكل، أدوات…"></div>
+    <div class="f"><label for="aect">التصنيف</label><input id="aect" autocomplete="off" placeholder="أكل، أدوات…"></div>
     <div class="f"><label for="aeds">ملاحظات</label><textarea id="aeds" rows="2" placeholder="أي تفاصيل تفيدك لما تشتريه تاني…"></textarea></div>
     <div id="aenew">
       <h3 class="sec">أول عملية شراء (اختياري)</h3>
@@ -3177,7 +3195,7 @@ function uview(step, id, pi) {
     el.innerHTML = `<button class="big" data-u="scan"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg><div><b>سكان السيريال</b><span>صوّر باركود العلبة، وهيتخصم لوحده</span></div></button>
     <button class="big" data-u="pick"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><div><b>اختار من الجرد</b><span>دوّر على المنتج واختاره من القايمة</span></div></button>`;
   } else if (step === 'pick') {
-    el.innerHTML = '<div class="f"><input id="uq" type="search" placeholder="اسم المنتج…" aria-label="بحث"></div><div id="ul"></div>';
+    el.innerHTML = '<div class="f"><input id="uq" type="search" name="bayti-uq" autocomplete="off" data-lpignore="true" placeholder="اسم المنتج…" aria-label="بحث"></div><div id="ul"></div>';
     ulist('');
     $('#uq').oninput = e => ulist(e.target.value);
     $('#uq').focus();
@@ -5258,6 +5276,71 @@ function startup() {
 }
 
 load().then(() => { render(); startup(); if (window.BaytiSync) BaytiSync.start(); });
+
+/* ===== v32: كومبو التصنيف: دوس على الشريط أو السهم ينزّل كل التصنيفات ===== */
+(function () {
+  const pn = document.createElement('div');
+  pn.className = 'cbp'; pn.setAttribute('role', 'listbox');
+  document.body.appendChild(pn);
+  let cur = null, filt = false, quiet = false;
+  const allCats = () => [...new Set([...cats, ...items.map(i => i.cat).filter(Boolean)])];
+  const place = () => {
+    if (!cur) return;
+    const r = cur.getBoundingClientRect(), vh = innerHeight;
+    const below = vh - r.bottom - 12, above = r.top - 12;
+    const up = below < 180 && above > below;
+    pn.style.insetInlineStart = 'auto'; pn.style.left = r.left + 'px'; pn.style.width = r.width + 'px';
+    pn.style.maxHeight = Math.max(120, Math.min(280, up ? above : below)) + 'px';
+    if (up) { pn.style.top = 'auto'; pn.style.bottom = (vh - r.top + 6) + 'px'; }
+    else { pn.style.bottom = 'auto'; pn.style.top = (r.bottom + 6) + 'px'; }
+  };
+  const fill = () => {
+    const q = filt ? cur.value.trim() : '';
+    let l = allCats();
+    if (q) l = l.filter(c => c.includes(q));
+    pn.innerHTML = l.length
+      ? l.map(c => `<button type="button" role="option" data-v="${esc(c)}" aria-selected="${c === cur.value.trim()}">${esc(c)}</button>`).join('')
+      : '<div class="cbe">مفيش تصنيف بالاسم ده، اكتبه وهيتضاف تلقائي</div>';
+    place();
+  };
+  const open = (inp, f) => { cur = inp; filt = !!f; cur.parentNode.classList.add('open'); pn.classList.add('on'); fill();
+    const sel = pn.querySelector('[aria-selected=true]'); if (sel) sel.scrollIntoView({ block: 'nearest' }); };
+  const close = () => { if (cur) cur.parentNode.classList.remove('open'); pn.classList.remove('on'); cur = null; };
+  const pick = v => { const i = cur; i.value = v; close(); quiet = true; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); quiet = false; };
+  const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  ['ct', 'aect'].forEach(id => {
+    const inp = document.getElementById(id); if (!inp) return;
+    const w = document.createElement('div'); w.className = 'cbx';
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cbt'; b.tabIndex = -1; b.setAttribute('aria-label', 'عرض التصنيفات'); b.innerHTML = chev; w.appendChild(b);
+    const tog = e => { e.preventDefault(); (cur === inp) ? close() : open(inp, false); if (cur === inp) inp.focus({ preventScroll: true }); };
+    b.addEventListener('pointerdown', e => e.preventDefault());
+    b.addEventListener('click', tog);
+    inp.addEventListener('click', () => { if (cur !== inp) open(inp, false); });
+    inp.addEventListener('focus', () => { if (cur !== inp) open(inp, false); });
+    inp.addEventListener('input', () => { if (quiet) return; if (cur === inp) { filt = true; fill(); } else open(inp, true); });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && cur) { e.stopPropagation(); close(); }
+      else if (e.key === 'ArrowDown' && cur !== inp) { e.preventDefault(); open(inp, false); }
+      else if (e.key === 'Enter' && cur === inp) close();
+    });
+  });
+  pn.addEventListener('pointerdown', e => e.preventDefault());
+  pn.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) pick(b.dataset.v); });
+  document.addEventListener('pointerdown', e => { if (cur && !cur.parentNode.contains(e.target) && !pn.contains(e.target)) close(); }, true);
+  addEventListener('resize', place);
+  document.addEventListener('scroll', e => { if (cur && !pn.contains(e.target)) place(); }, true);
+})();
+
+/* v33: لو المتصفح حط إيميل محفوظ في خانات البحث لوحده، امسحه */
+(function(){
+  const ids=['q','rpq','aq','uq'], em=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let typed=false; addEventListener('keydown',()=>{typed=true},{once:true});
+  const clean=()=>{ if(typed) return; ids.forEach(id=>{const e=document.getElementById(id); if(e&&em.test(e.value.trim())&&document.activeElement!==e){e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));}}); };
+  [50,400,1200,2500].forEach(t=>setTimeout(clean,t));
+  addEventListener('pageshow',()=>setTimeout(clean,100));
+})();
 </script>
 <script>
 (()=>{

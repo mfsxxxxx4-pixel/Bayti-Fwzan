@@ -69,8 +69,8 @@
       o.className = 'ov'; o.id = 'syov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
       o.innerHTML = '<div class="sheet"><h2>الحساب والمزامنة</h2><div id="sybody"></div><div class="act"><button class="btn" id="sycl" type="button">قفل</button></div></div>';
       document.body.appendChild(o);
-      o.querySelector('#sycl').onclick = () => o.classList.remove('on');
-      o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); });
+      o.querySelector('#sycl').onclick = () => { o.classList.remove('on'); renderDlg(); };
+      o.addEventListener('click', e => { if (e.target === o) { o.classList.remove('on'); renderDlg(); } });
     }
     setState(state, errMsg);
   }
@@ -78,6 +78,8 @@
   function renderDlg() {
     const b = q('#sybody');
     if (!b) return;
+    const ov = q('#syov');
+    if (!ov || !ov.classList.contains('on')) { b.innerHTML = ''; return; } // مفيش فورم دخول في الصفحة غير لما الشيت يتفتح
     if (state === 'off') {
       b.innerHTML = '<p class="hint">المزامنة مع Supabase مش متفعّلة. افتح ملف <b dir="ltr">config.js</b> وحط <b dir="ltr">SUPABASE_URL</b> و<b dir="ltr">SUPABASE_ANON_KEY</b> (المفتاح العام anon بس)، وارفع الملف تاني.</p>';
       return;
