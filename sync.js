@@ -34,7 +34,7 @@
     const it = new Map(), ar = new Map();
     items.filter(hasId).forEach(x => it.set(String(x.id), J(x)));
     arch.filter(hasId).forEach(x => ar.set(String(x.id), J(x)));
-    return { it, ar, meta: { cats: J(cats), cic: J(cic), rooms: J(rooms) } };
+    return { it, ar, meta: { cats: J(cats), cic: J(cic), rooms: J(rooms), needs: J(needs) } };
   }
 
   /* ---------- حالة الأيقونة والنافذة ---------- */
@@ -128,7 +128,7 @@
     const owner = ls.get('bsync_owner');
     if (owner && owner !== u.id && (items.length || arch.length)) {
       if (!confirm('البيانات اللي على الجهاز دا تخص حساب تاني. تمسحها وتبدأ بحساب ده؟ (اضغط إلغاء للخروج)')) { await signOut(); return; }
-      items = []; arch = []; rooms = []; cic = {}; cats = Object.keys(BASE);
+      items = []; arch = []; rooms = []; needs = []; cic = {}; cats = Object.keys(BASE);
       applying = true; save(); applying = false; render();
     }
     ls.set('bsync_owner', u.id);
@@ -222,6 +222,9 @@
         if (r.k === 'rooms' && Array.isArray(r.v)) {
           if (mode === 'merge') { const m = new Map(rooms.map(x => [x.id, x])); r.v.forEach(x => m.set(x.id, x)); rooms = [...m.values()]; } else rooms = r.v;
         }
+        if (r.k === 'needs' && Array.isArray(r.v)) {
+          if (mode === 'merge') { const m = new Map(needs.map(x => [x.id, x])); r.v.forEach(x => m.set(x.id, x)); needs = [...m.values()]; } else needs = r.v;
+        }
         stamps.m[r.k] = Date.parse(r.updated_at);
       });
       save();
@@ -286,7 +289,7 @@
           ids.forEach(id => delete stamps.i[kind + '|' + id]);
         }
       }
-      const mrows = ['cats', 'cic', 'rooms'].filter(k => last.meta[k] !== cur.meta[k]).map(k => ({ user_id: user.id, k, v: JSON.parse(cur.meta[k]), updated_at: now }));
+      const mrows = ['cats', 'cic', 'rooms', 'needs'].filter(k => last.meta[k] !== cur.meta[k]).map(k => ({ user_id: user.id, k, v: JSON.parse(cur.meta[k]), updated_at: now }));
       if (mrows.length) {
         const { error } = await sb.from('bayti_meta').upsert(mrows, { onConflict: 'user_id,k' });
         if (error) throw error;

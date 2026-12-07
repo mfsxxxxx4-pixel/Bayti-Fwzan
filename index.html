@@ -1628,6 +1628,20 @@ body.hu .toast{bottom:164px}
 .lh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .lh b{font-size:16px}
 .lrm{color:var(--er);font-size:14px;padding:6px 12px;border-radius:10px;background:var(--sf2)}
+/* needs + glow */
+.needs{border:1.5px solid color-mix(in srgb,var(--wr) 55%,transparent);border-radius:20px;padding:12px 14px 6px;margin:0 0 16px;background:color-mix(in srgb,var(--wr) 7%,transparent)}
+.needs.glow,#sl.glow{animation:ndglow 2.2s ease-in-out infinite}
+#sl.glow{border-radius:14px}
+@keyframes ndglow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 18px 2px color-mix(in srgb,var(--wr) 55%,transparent)}}
+@media (prefers-reduced-motion:reduce){.needs.glow,#sl.glow{animation:none;box-shadow:0 0 14px 1px color-mix(in srgb,var(--wr) 45%,transparent)}}
+.ndr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln)}
+.ndr:last-child{border-bottom:0}
+.ndr div{flex:1;min-width:0}
+.ndr b{display:block;font-weight:600}
+.ndr small{color:var(--mu);font-size:12.5px}
+.ndx{flex:none;min-height:0;width:36px;height:36px;padding:0 0 3px;font-size:20px;line-height:1;color:var(--mu)}
+.bn.al{flex-wrap:wrap;gap:8px}
+.bn.al .btn{padding:6px 12px;min-height:0}
 </style>
 </head>
 <body>
@@ -1731,6 +1745,7 @@ body.hu .toast{bottom:164px}
     <div class="two">
       <div class="f" style="grid-column:1/-1"><label for="ct">التصنيف</label><input id="ct" list="cl" placeholder="أكل، ألعاب، مكتب…"></div>
       <div class="f" style="display:none"><label for="qt">الكمية</label><input id="qt" type="number" min="0" inputmode="numeric" value="1"><small class="hint" id="qth" hidden>لو زوّدت الكمية هتظهر نافذة تسجّل مكان وصلاحية وسعر الوحدات الجديدة.</small></div>
+      <div class="f" style="grid-column:1/-1"><label for="mn">أقل عدد احتياطي (اختياري)</label><input id="mn" type="number" min="0" inputmode="numeric" placeholder="مثلاً: 2. هننبّهك لما الكمية توصل له أو تقل عنه"></div>
     </div>
     <div class="tots" id="tots" aria-live="polite"></div>
     <h3 class="sec">الأماكن والدفعات</h3>
@@ -1963,6 +1978,12 @@ body.hu .toast{bottom:164px}
   <div class="sheet">
     <h2 id="sht">قايمة الشراء</h2>
     <p class="hint" id="shh" style="margin:-8px 0 8px"></p>
+    <div class="needs" id="nds">
+      <h3 class="sec" style="margin-top:0">محتاجين <span class="pill wr" id="ndn" hidden></span></h3>
+      <div class="cadd"><input id="ndi" maxlength="80" placeholder="اكتب اللي محتاجينه…" aria-label="اللي محتاجينه" autocomplete="off"><input id="ndq" type="number" min="1" value="1" inputmode="numeric" aria-label="العدد" style="max-width:74px;flex:none"><button class="btn p" id="nda" type="button" style="flex:none;padding:0 16px">إضافة</button></div>
+      <div id="ndl"></div>
+    </div>
+    <h3 class="sec" id="shst">تنبيهات المخزون</h3>
     <div id="shl"></div>
     <div class="act">
       <button class="btn" id="shcl" type="button">قفل</button>
@@ -2136,6 +2157,21 @@ body.hu .toast{bottom:164px}
 <script src="vendor/supabase.js"></script>
 <script src="sync.js"></script>
 <script>
+(function () {
+  const c = window.BAYTI_CONFIG || {};
+  if (!c.SUPABASE_URL || !c.SUPABASE_ANON_KEY) return;
+  let last = 0;
+  const ping = () => {
+    if (Date.now() - last < 10 * 60 * 1000) return;
+    last = Date.now();
+    fetch(c.SUPABASE_URL + '/rest/v1/rpc/keepalive', { method: 'POST', headers: { apikey: c.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+  };
+  ping();
+  setInterval(ping, 15 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ping(); });
+})();
+</script>
+<script>
 const $ = s => document.querySelector(s);
 
 /* Icons Library */
@@ -2182,7 +2218,7 @@ const cinfo = c => {
   return { c: b ? b[0] : c ? `hsl(${h} 58% 52%)` : '#6B7C80', k: cic[c] || (b && b[1]) || 'box' };
 };
 
-let items = [], cats = Object.keys(BASE), cic = {}, rooms = [], arch = [];
+let items = [], cats = Object.keys(BASE), cic = {}, rooms = [], arch = [], needs = [], pendingNeed = '';
 let room = '', cat = '', q = '', armed = '', armT, cur = null, photo = '', lpic = '', tgt = '';
 let specs = [], serials = [], fRoom = '', fSpot = '', db = null, delArm = false, cdel = '', rdel = '', cpk = 'box';
 let scn = null, smode = '', slock = false;
@@ -2233,6 +2269,7 @@ async function load() {
     cic = (await gk('cic')) || {};
     rooms = (await gk('rooms')) || [];
     arch = (await gk('arch')) || [];
+    needs = (await gk('needs')) || [];
     mt = Object.assign(mt, (await gk('meta')) || {});
     hasPre = await hk('pre');
   } catch (e) {
@@ -2251,6 +2288,7 @@ function save() {
       s.put(cic, 'cic');
       s.put(rooms, 'rooms');
       s.put(arch, 'arch');
+      s.put(needs, 'needs');
       t.onerror = t.onabort = () => {
         if (Date.now() - saveWarned > 5000) { saveWarned = Date.now(); toast('تعذر حفظ البيانات. اعمل نسخة احتياطية دلوقتي'); }
       };
@@ -2294,7 +2332,8 @@ function fefo(i) {
   return b;
 }
 const soon = i => { const d = dl(i); return d !== null && d <= 30; };
-const isLow = i => (+i.qty || 0) <= 1;
+const lowAt = i => (+i.min > 0 ? +i.min : 1);
+const isLow = i => (+i.qty || 0) <= lowAt(i);
 
 function exbx(x) {
   const d = dlx(x);
@@ -2433,9 +2472,10 @@ function render() {
     </div>`;
 
   $('#bn').innerHTML = bannerHtml();
-  const sc = shCount(), sb = $('#sl .bdg');
+  const sc = shCount() + needs.length, sb = $('#sl .bdg');
   sb.textContent = sc;
   sb.hidden = !sc;
+  $('#sl').classList.toggle('glow', sc > 0);
   $('#sl').setAttribute('aria-label', sc ? `قايمة الشراء (${sc})` : 'قايمة الشراء');
   if ($('#dov').classList.contains('on')) dview();
 
@@ -2641,6 +2681,7 @@ $('#lca').onclick = () => {
   lcUI();
 };
 function openForm(id, back) {
+  pendingNeed = '';
   wTok++;
   backTo = back && id ? id : '';
   clearAllFe($('#ov'));
@@ -2658,6 +2699,7 @@ function openForm(id, back) {
   $('#nm').value = i.name;
   $('#ct').value = i.cat;
   $('#qt').value = i.qty;
+  $('#mn').value = i.min > 0 ? i.min : '';
   $('#wh').value = i.where || i.loc || '';
   $('#ds').value = i.desc;
   $('#sn').value = '';
@@ -3319,7 +3361,7 @@ $('#qyes').onclick = () => { const r = qres; qres = null; $('#qov').classList.re
 $('#qno').onclick = () => $('#qov').classList.remove('on');
 
 /* ---- undo (30s) ---- */
-const snap = () => structuredClone({ items, cats, cic, rooms, arch });
+const snap = () => structuredClone({ items, cats, cic, rooms, arch, needs });
 function hideUndo() {
   undoS = null;
   clearTimeout(undoT);
@@ -3342,6 +3384,7 @@ function doUndo() {
   const s = undoS;
   hideUndo();
   items = s.items; cats = s.cats; cic = s.cic; rooms = s.rooms; arch = s.arch || [];
+  if (s.needs) needs = s.needs;
   save();
   refreshViews();
   if ($('#rov').classList.contains('on')) roomsUI();
@@ -3441,7 +3484,7 @@ function dview() {
   $('#duse').disabled = !(i.qty > 0);
   $('#dbody').innerHTML =
     `<div class="dph" style="--c:${f.c}">${i.img ? `<img src="${esc(i.img)}" alt="${esc(i.name)}">` : ico(f.k)}<button class="dedit" type="button" data-edimg="dimg" aria-label="تعديل الصورة"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>تعديل الصورة</button></div>
-    <div class="dmeta" style="--c:${f.c}">${i.cat ? `<span class="chip">${esc(i.cat)}</span>` : ''}<span class="dq ${isLow(i) ? 'low' : ''}"><b>${+i.qty || 0}</b> في المخزون</span></div>
+    <div class="dmeta" style="--c:${f.c}">${i.cat ? `<span class="chip">${esc(i.cat)}</span>` : ''}<span class="dq ${isLow(i) ? 'low' : ''}"><b>${+i.qty || 0}</b> في المخزون${+i.min > 0 ? ' · الحد الأدنى ' + i.min : ''}</span></div>
     ${exb(i)}
     <h3 class="sec">مكانها</h3>
     ${(pl => pl.map(x => `<div class="dpl"><div class="dloc">${PIN_SVG}<span>${esc(x.t) || 'بدون مكان محدد'}${pl.length > 1 ? ` <b>×${x.q}</b>` : ''}</span></div>${pl.length > 1 || !i.exp ? exbx(x.exp) : ''}${x.lpic ? `<img class="dlp" src="${esc(x.lpic)}" alt="صورة مكان ${esc(i.name)}">` : ''}</div>`).join(''))(placesOf(i))}
@@ -3468,7 +3511,7 @@ const shReasons = i => {
   const r = [], d = dl(i);
   if (d !== null && d < 0) r.push(['er', 'منتهية']);
   if ((+i.qty || 0) <= 0) r.push(['er', 'خلصت']);
-  else if (isLow(i)) r.push(['wr', 'باقي ' + i.qty]);
+  else if (isLow(i)) r.push(['wr', 'باقي ' + i.qty + (+i.min > 0 ? ' (الحد الأدنى ' + i.min + ')' : '')]);
   if (d !== null && d >= 0 && d <= 30) r.push(['wr', d === 0 ? 'بتنتهي النهاردة' : 'باقي ' + d + ' يوم']);
   return r;
 };
@@ -3484,18 +3527,28 @@ function shUI() {
   const l = shItems();
   $('#shh').textContent = l.length ? 'علّم على اللي عايز تشتريه، وبعدها انسخ القايمة أو ابعتها واتساب.' : '';
   $('#shl').innerHTML = l.length
-    ? l.map(i => `<label class="shr"><input type="checkbox" data-sk="${i.id}" ${shSel.has(i.id) ? 'checked' : ''}><div><b>${esc(i.name)}</b><small>${esc(place(i)) || 'من غير مكان'}</small></div><span>${shReasons(i).map(r => `<span class="pill ${r[0]}">${r[1]}</span>`).join('')}</span></label>`).join('')
+    ? l.map(i => `<label class="shr"><input type="checkbox" data-sk="${i.id}" ${shSel.has(i.id) ? 'checked' : ''}><div><b>${esc(i.name)}</b><small>${esc(place(i)) || 'من غير مكان'}</small></div><span>${shReasons(i).map(r => `<span class="pill ${r[0]}">${r[1]}</span>`).join('')}</span><button class="btn" data-sbuy="${i.id}" type="button" style="padding:4px 12px;min-height:0;flex:none">اشتريته</button></label>`).join('')
     : '<div class="empty"><p style="margin:0">مفيش منتج محتاج شراء دلوقتي.</p></div>';
   const none = !shSel.size || !l.length;
   $('#shcp').disabled = none;
   $('#shwa').disabled = none;
 }
 function openShop() {
+  ndUI();
   shSel = new Set(shItems().filter(needsBuy).map(i => i.id));
   shUI();
   $('#shov').classList.add('on');
 }
 $('#sl').onclick = openShop;
+$('#shl').onclick = e => {
+  const b = e.target.closest('[data-sbuy]');
+  if (!b) return;
+  e.preventDefault();
+  const it = items.find(x => x.id === b.dataset.sbuy);
+  if (!it) return;
+  $('#shov').classList.remove('on');
+  openBuy({ mode: 'add', e: it, src: 'item', force: true });
+};
 $('#shl').onchange = e => {
   const c = e.target.closest('[data-sk]');
   if (!c) return;
@@ -3503,6 +3556,48 @@ $('#shl').onchange = e => {
   shUI();
 };
 $('#shcl').onclick = () => $('#shov').classList.remove('on');
+function ndUI() {
+  $('#ndn').textContent = needs.length;
+  $('#ndn').hidden = !needs.length;
+  $('#nds').classList.toggle('glow', needs.length > 0);
+  $('#ndl').innerHTML = needs.length
+    ? needs.map(n => `<div class="ndr"><div><b>${esc(n.name)}</b><small>${n.q > 1 ? 'العدد: ' + n.q : ''}${n.itemId && items.some(i => i.id === n.itemId) ? (n.q > 1 ? ' · ' : '') + 'موجود في المخزون' : ''}</small></div><button class="btn p" data-nb="${n.id}" type="button" style="padding:6px 14px;min-height:0;flex:none">اشتريته</button><button class="btn ndx" data-nx="${n.id}" type="button" aria-label="شيل من محتاجين">×</button></div>`).join('')
+    : '<p class="hint" style="margin:4px 4px 12px">مفيش حاجة في محتاجين. اكتب اللي ناقصك فوق.</p>';
+}
+$('#nda').onclick = () => {
+  clearAllFe($('#shov'));
+  const name = $('#ndi').value.trim();
+  if (!name) { fe($('#ndi'), 'اكتب اسم الحاجة'); return; }
+  if (needs.some(n => pkey(n.name) === pkey(name))) { fe($('#ndi'), 'الحاجة دي موجودة في محتاجين'); return; }
+  const m = items.find(i => pkey(i.name) === pkey(name));
+  needs.unshift({ id: uid(), name: m ? m.name : name, q: Math.max(1, parseInt($('#ndq').value) || 1), ...(m ? { itemId: m.id } : {}), at: Date.now() });
+  $('#ndi').value = ''; $('#ndq').value = 1;
+  save(); ndUI(); render();
+};
+$('#ndi').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#nda').click(); } };
+$('#ndl').onclick = e => {
+  const x = e.target.closest('[data-nx]');
+  if (x) { needs = needs.filter(n => n.id !== x.dataset.nx); save(); ndUI(); render(); return; }
+  const b = e.target.closest('[data-nb]');
+  if (!b) return;
+  const n = needs.find(v => v.id === b.dataset.nb);
+  if (!n) return;
+  const it = n.itemId && items.find(i => i.id === n.itemId);
+  $('#shov').classList.remove('on');
+  if (it) { pendingNeed = n.id; openBuy({ mode: 'add', e: it, src: 'item', force: true, q: n.q, fromNeed: true }); return; }
+  openForm();
+  pendingNeed = n.id;
+  $('#nm').value = n.name;
+  if (fLots && fLots[0]) { fLots[0].q = n.q; lotsUI(); }
+};
+/* بيتشال من محتاجين لما الحاجة تتضاف أو تتشترى */
+function clearNeeds(name, itemId) {
+  const k = name ? pkey(name) : '';
+  const before = needs.length;
+  needs = needs.filter(n => n.id !== pendingNeed && !(itemId && n.itemId === itemId) && !(k && pkey(n.name) === k));
+  pendingNeed = '';
+  return before !== needs.length;
+}
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; }
   catch (e) {
@@ -3521,7 +3616,15 @@ $('#shcp').onclick = async () => { const t = shText(); if (!t) return; toast((aw
 $('#shwa').onclick = () => { const t = shText(); if (t) window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); };
 
 /* ---- backup reminder banner ---- */
-function bannerHtml() {
+function alertsHtml() {
+  if (Date.now() < (mt.alSnooze || 0)) return '';
+  const sn = items.filter(soon).length, lw = items.filter(isLow).length;
+  if (!sn && !lw) return '';
+  const msg = [sn ? `${sn} قربت تنتهي أو انتهت` : '', lw ? `${lw} كميتها قلّت عن الطبيعي` : ''].filter(Boolean).join('، ');
+  return `<div class="bn al" role="region" aria-label="تنبيهات المخزون"><span>⚠ ${msg}. محتاجين نزوّد المخزون.</span>${sn ? `<button class="btn" data-al="exp" type="button">قربت تنتهي (${sn})</button>` : ''}${lw ? `<button class="btn" data-al="low" type="button">كمية قليلة (${lw})</button>` : ''}<button class="btn p" data-al="need" type="button">ضيفهم لمحتاجين</button><button class="btn" data-al="later" type="button">بعدين</button></div>`;
+}
+function bannerHtml() { return alertsHtml() + backupBannerHtml(); }
+function backupBannerHtml() {
   if (items.length < 3 || Date.now() < (mt.snooze || 0)) return '';
   const age = mt.lastBackup ? Math.floor((Date.now() - mt.lastBackup) / 864e5) : null;
   if (age !== null && age < 7) return '';
@@ -3529,6 +3632,23 @@ function bannerHtml() {
   return `<div class="bn" role="region" aria-label="تذكير بالنسخة الاحتياطية"><span>${msg}</span><button class="btn p" data-bn="now" type="button">نسخة دلوقتي</button><button class="btn" data-bn="later" type="button">فكّرني بعد 3 أيام</button></div>`;
 }
 $('#bn').onclick = e => {
+  const a = e.target.closest('[data-al]');
+  if (a) {
+    const k = a.dataset.al;
+    if (k === 'exp' || k === 'low') { cat = k === 'exp' ? '!exp' : '!low'; room = ''; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    else if (k === 'later') { mt.alSnooze = Date.now() + 864e5; saveMeta(); render(); }
+    else if (k === 'need') {
+      let n = 0;
+      items.filter(i => soon(i) || isLow(i)).forEach(i => {
+        if (needs.some(x => x.itemId === i.id || pkey(x.name) === pkey(i.name))) return;
+        needs.unshift({ id: uid(), name: i.name, q: 1, itemId: i.id, at: Date.now() }); n++;
+      });
+      save(); render();
+      toast(n ? 'اتضافوا في محتاجين: ' + n : 'كلهم موجودين في محتاجين بالفعل');
+      openShop();
+    }
+    return;
+  }
   const b = e.target.closest('[data-bn]');
   if (!b) return;
   if (b.dataset.bn === 'now') exportBackup();
@@ -3581,7 +3701,7 @@ $('#inst').onclick = async () => {
 
 /* ---- export / import (validated) ---- */
 function exportBackup() {
-  const data = JSON.stringify({ v: 3, date: new Date().toISOString(), items, cats, cic, rooms, arch });
+  const data = JSON.stringify({ v: 3, date: new Date().toISOString(), items, cats, cic, rooms, arch, needs });
   const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
@@ -3666,6 +3786,7 @@ function cleanBackup(d) {
       id, name,
       cat: sStr(it.cat, 30),
       qty: Math.min(99999, Math.max(0, Math.floor(+it.qty) || 0)),
+      min: Math.min(99999, Math.max(0, Math.floor(+it.min) || 0)),
       room: roomMap.get(typeof it.room === 'string' ? it.room : '') || '',
       spot: sStr(it.spot, 40),
       where: sStr(it.where || it.loc, 120),
@@ -3712,7 +3833,17 @@ function cleanBackup(d) {
       if (kk && kk !== '__proto__' && typeof v === 'string' && Object.hasOwn(IC, v)) cic[kk] = v;
     }
   }
-  return { items, cats, cic, rooms, arch, dropped, date: sStr(d.date, 40) };
+  return { items, cats, cic, rooms, arch, needs: cleanNeeds(d.needs), dropped, date: sStr(d.date, 40) };
+}
+function cleanNeeds(a) {
+  if (!Array.isArray(a)) return [];
+  return a.slice(0, 500).map(n => ({
+    id: sId(n && n.id) || uid(),
+    name: sStr(n && n.name, 80),
+    q: Math.min(9999, Math.max(1, Math.floor(+(n && n.q)) || 1)),
+    ...(n && n.itemId ? { itemId: sId(n.itemId) } : {}),
+    at: Number.isFinite(+(n && n.at)) && +n.at > 0 ? +n.at : Date.now()
+  })).filter(n => n.name);
 }
 const pk = (k, v) => new Promise(r => {
   try { const t = db.transaction('k', 'readwrite'); t.objectStore('k').put(v, k); t.oncomplete = () => r(true); t.onerror = t.onabort = () => r(false); }
@@ -3739,7 +3870,7 @@ $('#imp-fi').onchange = async e => {
   if (!(await ask('استبدال كل البيانات؟', msg, 'استبدال', true))) return;
   const s = snap();
   hasPre = await pk('pre', { ...s, date: Date.now() });
-  items = d.items; cats = d.cats; cic = d.cic; rooms = d.rooms; arch = d.arch;
+  items = d.items; cats = d.cats; cic = d.cic; rooms = d.rooms; arch = d.arch; needs = d.needs || [];
   room = ''; cat = ''; q = ''; $('#q').value = '';
   save();
   render();
@@ -3752,6 +3883,7 @@ $('#pre-btn').onclick = async () => {
   if (!(await ask('استرجاع الحالة قبل آخر استيراد؟', 'كل اللي موجود دلوقتي هيتبدّل بالنسخة اللي كانت عندك قبل آخر استيراد.', 'استرجاع', true))) return;
   const s = snap();
   items = p.items; cats = p.cats || cats; cic = p.cic || {}; rooms = p.rooms || []; arch = p.arch || [];
+  if (p.needs) needs = p.needs;
   save();
   render();
   $('#bkov').classList.remove('on');
@@ -4400,14 +4532,14 @@ $('#sv').onclick = async () => {
     if (nc && !cats.includes(nc)) cats.push(nc);
     let tot = L.reduce((a, l) => a + l.q, 0);
     if (!cur && serials.length > tot) { L[0].q += serials.length - tot; tot = serials.length; }
-    const d = { name, cat: nc, qty: tot, desc: $('#ds').value.trim(), specs: specs.filter(s => s.k.trim() || s.v.trim()), img: photo, serials: [...serials] };
+    const d = { name, cat: nc, qty: tot, min: Math.min(99999, Math.max(0, parseInt($('#mn').value) || 0)), desc: $('#ds').value.trim(), specs: specs.filter(s => s.k.trim() || s.v.trim()), img: photo, serials: [...serials] };
     let target;
     if (cur) { Object.assign(cur, d); target = cur; }
     else {
       const dup = items.find(x => pkey(x.name) === pkey(name));
       if (dup && (await ask('المنتج ده موجود عندك', `"${dup.name}" موجودة بالفعل في الجرد (${dup.qty}).\nتضيف وحدات جديدة ليها بتفاصيلها (مكان وصلاحية وسعر) بدل ما تعمل منتج مكرر؟`, 'أيوه، وحدات جديدة', false, 'لا، منتج منفصل'))) {
         closeForm();
-        openBuy({ mode: 'add', e: dup, src: 'item', force: true, q: Math.max(1, tot) });
+        openBuy({ mode: 'add', e: dup, src: 'item', force: true, q: Math.max(1, tot), fromNeed: !!pendingNeed });
         return;
       }
       target = { id: uid(), ...d, buys: [] };
@@ -4421,6 +4553,7 @@ $('#sv').onclick = async () => {
       items.unshift(target);
     }
     applyLots(target, L);
+    if (!cur) clearNeeds(target.name, target.id);
     save();
     closeForm();
     refreshViews();
@@ -4526,6 +4659,7 @@ $('#bsame').onclick = () => {
 };
 
 function openBuy(c) {
+  if (!c.fromNeed) pendingNeed = '';
   bctx = c;
   clearAllFe($('#buov'));
   stUI();
@@ -4629,6 +4763,7 @@ $('#bsv').onclick = () => {
       }
     }
   }
+  if (stock && c.mode !== 'edit') clearNeeds('', e.id);
   save();
   $('#buov').classList.remove('on');
   refreshViews();

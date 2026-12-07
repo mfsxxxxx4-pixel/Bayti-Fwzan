@@ -14,7 +14,7 @@ create table if not exists public.bayti_items (
 -- 2) باقي البيانات: التصنيفات (cats) والأيقونات (cic) والأوض (rooms)
 create table if not exists public.bayti_meta (
   user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  k          text not null check (k in ('cats','cic','rooms')),
+  k          text not null check (k in ('cats','cic','rooms','needs')),
   v          jsonb not null,
   updated_at timestamptz not null default now(),
   primary key (user_id, k)
@@ -41,3 +41,15 @@ revoke all on public.bayti_items from anon;
 revoke all on public.bayti_meta  from anon;
 grant select, insert, update, delete on public.bayti_items to authenticated;
 grant select, insert, update, delete on public.bayti_meta  to authenticated;
+
+
+-- دالة خفيفة للـ keepalive (بتعمل نداء حقيقي على قاعدة البيانات)
+create or replace function public.keepalive()
+returns timestamptz
+language sql
+stable
+security invoker
+set search_path = ''
+as $$ select now(); $$;
+revoke all on function public.keepalive() from public;
+grant execute on function public.keepalive() to anon, authenticated;
