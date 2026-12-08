@@ -1712,6 +1712,20 @@ h1 { font-size: 26px; }
 .sheet:has(> .act:last-child){padding-bottom:0}
 .sheet > .act{position:sticky;bottom:0;z-index:6;margin-top:18px;margin-inline:-22px;padding:12px 22px calc(14px + env(safe-area-inset-bottom,0px));margin-bottom:0;background:var(--sf);border-top:1px solid var(--ln)}
 @media (min-width:640px){.sheet > .act{border-radius:0 0 32px 32px}}
+
+/* ===== v34: تبويبات السلة + خانة تنبيه المخزون ===== */
+.shtabs{display:flex;gap:8px;margin:4px 0 12px}
+.shtabs button{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--ln);background:var(--sf2);font:inherit;font-weight:600;color:var(--mu);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.shtabs button[aria-selected=true]{background:var(--ac-soft);border-color:var(--ac);color:var(--ac)}
+.shtabs .pill{margin:0;background:var(--sf3);color:var(--tx)}
+.shtabs .pill.wr{background:var(--wr-soft);color:var(--wr)}
+.shtabs .pill:empty{display:none}
+.shr{flex-wrap:wrap}
+.shr .sha{flex:0 0 100%;display:flex;gap:8px;justify-content:flex-end}
+.f label.mnchk{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border:1px solid var(--ln);border-radius:16px;background:var(--sf2);cursor:pointer;font-weight:600;color:var(--tx);margin:0}
+.mnchk input{width:20px;height:20px;accent-color:var(--ac);flex:none}
+.mnchk[hidden],#mnb[hidden],#shu[hidden],#shs[hidden]{display:none!important}
+#mnb{margin-top:10px}
 </style>
 </head>
 <body>
@@ -1817,7 +1831,10 @@ h1 { font-size: 26px; }
     <div class="two">
       <div class="f" style="grid-column:1/-1"><label for="ct">التصنيف</label><input id="ct" autocomplete="off" placeholder="أكل، ألعاب، مكتب…"></div>
       <div class="f" style="display:none"><label for="qt">الكمية</label><input id="qt" type="number" min="0" inputmode="numeric" value="1"><small class="hint" id="qth" hidden>لو زوّدت الكمية هتظهر نافذة تسجّل مكان وصلاحية وسعر الوحدات الجديدة.</small></div>
-      <div class="f" style="grid-column:1/-1"><label for="mn">أقل عدد احتياطي (اختياري)</label><input id="mn" type="number" min="0" inputmode="numeric" placeholder="مثلاً: 2. هننبّهك لما الكمية توصل له أو تقل عنه"></div>
+      <div class="f" id="mnw" style="grid-column:1/-1">
+        <label class="mnchk" id="mnl" for="mnc"><input type="checkbox" id="mnc"><span>نبّهني لما المخزون يقل (اختياري)</span></label>
+        <div id="mnb" hidden><label for="mn">نبّهني لما الكمية توصل لـ</label><input id="mn" type="number" min="1" inputmode="numeric" placeholder="2"><small class="hint" id="mnh"></small></div>
+      </div>
     </div>
     <div class="tots" id="tots" aria-live="polite"></div>
     <h3 class="sec">الأماكن والدفعات</h3>
@@ -2050,6 +2067,11 @@ h1 { font-size: 26px; }
   <div class="sheet">
     <h2 id="sht">قايمة الشراء</h2>
     <p class="hint" id="shh" style="margin:-8px 0 8px"></p>
+    <div class="shtabs" id="shtb" role="tablist">
+      <button type="button" role="tab" id="shtu" data-t="u" aria-selected="true">اضطراري <span class="pill wr" id="shtun"></span></button>
+      <button type="button" role="tab" id="shts" data-t="s" aria-selected="false">قارب على النفاذ <span class="pill" id="shtsn"></span></button>
+    </div>
+    <div id="shu">
     <div class="needs" id="nds">
       <h3 class="sec" style="margin-top:0">محتاجين <span class="pill wr" id="ndn" hidden></span></h3>
       <div class="cadd"><input id="ndi" maxlength="80" placeholder="اكتب اللي محتاجينه…" aria-label="اللي محتاجينه" autocomplete="off"><input id="ndq" type="number" min="1" value="1" inputmode="numeric" aria-label="العدد" style="max-width:74px;flex:none"><button class="btn p" id="nda" type="button" style="flex:none;padding:0 16px">إضافة</button></div>
@@ -2057,6 +2079,11 @@ h1 { font-size: 26px; }
     </div>
     <h3 class="sec" id="shst">تنبيهات المخزون</h3>
     <div id="shl"></div>
+    </div>
+    <div id="shs" hidden>
+      <p class="hint" style="margin:0 0 6px">تنبيهات مخزون نقلتها لغير اضطراري. مبتنوّرش السلة ولا محتاجين بالأحمر.</p>
+      <div id="shsl"></div>
+    </div>
     <div class="act">
       <button class="btn" id="shcl" type="button">قفل</button>
       <button class="btn" id="shcp" type="button">نسخ</button>
@@ -2355,6 +2382,7 @@ async function load() {
 let saveWarned = 0;
 function save() {
   items.forEach(fixLocs);
+  items.forEach(i => { if (i.snz && !isSoft(i)) delete i.snz; });
   try {
     if (db) {
       const t = db.transaction('k', 'readwrite'), s = t.objectStore('k');
@@ -2407,8 +2435,13 @@ function fefo(i) {
   return b;
 }
 const soon = i => { const d = dl(i); return d !== null && d <= 30; };
-const lowAt = i => (+i.min > 0 ? +i.min : 1);
-const isLow = i => (+i.qty || 0) <= lowAt(i);
+const isFood = i => i.cat === 'أكل';
+/* تنبيه المخزون: إجباري في الأكل (الافتراضي 2)، واختياري في باقي الأصناف (min = 0 يعني من غير تنبيه) */
+const lowAt = i => (+i.min > 0 ? +i.min : (isFood(i) ? 2 : 0));
+const isLow = i => { const a = lowAt(i); return a > 0 && (+i.qty || 0) <= a; };
+/* تنبيه اتنقل لغير اضطراري (صامت): مبينوّرش أحمر وبيظهر في تبويب "قارب على النفاذ" */
+const isSoft = i => !!i.snz && isLow(i) && (+i.qty || 0) > 0;
+const isLowUrg = i => isLow(i) && !isSoft(i);
 
 function exbx(x) {
   const d = dlx(x);
@@ -2499,7 +2532,7 @@ function render() {
   $('#cl').innerHTML = cl.map(c => `<option value="${esc(c)}">`).join('');
 
   // Stats
-  const totalAlerts = items.filter(i => soon(i) || isLow(i)).length;
+  const totalAlerts = items.filter(i => soon(i) || isLowUrg(i)).length;
   $('#s1').textContent = items.length;
   $('#s2').textContent = items.reduce((a, i) => a + (+i.qty || 0), 0);
   $('#s3').textContent = rooms.length;
@@ -2817,6 +2850,9 @@ function openForm(id, back) {
   $('#ct').value = i.cat;
   $('#qt').value = i.qty;
   $('#mn').value = i.min > 0 ? i.min : '';
+  $('#mnc').checked = i.min > 0;
+  mnFood = false;
+  mnSync();
   $('#wh').value = i.where || i.loc || '';
   $('#ds').value = i.desc;
   $('#sn').value = '';
@@ -3635,7 +3671,7 @@ function dview() {
   $('#duse').disabled = !(i.qty > 0);
   $('#dbody').innerHTML =
     `<div class="dph" style="--c:${f.c}">${i.img ? `<img src="${esc(i.img)}" alt="${esc(i.name)}">` : ico(f.k)}<button class="dedit" type="button" data-edimg="dimg" aria-label="تعديل الصورة"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>تعديل الصورة</button></div>
-    <div class="dmeta" style="--c:${f.c}">${i.cat ? `<span class="chip">${esc(i.cat)}</span>` : ''}<span class="dq ${isLow(i) ? 'low' : ''}"><b>${+i.qty || 0}</b> في المخزون${+i.min > 0 ? ' · الحد الأدنى ' + i.min : ''}</span></div>
+    <div class="dmeta" style="--c:${f.c}">${i.cat ? `<span class="chip">${esc(i.cat)}</span>` : ''}<span class="dq ${isLow(i) ? 'low' : ''}"><b>${+i.qty || 0}</b> في المخزون${lowAt(i) > 0 ? ' · الحد الأدنى ' + lowAt(i) : ''}</span></div>
     ${exb(i)}
     <h3 class="sec">مكانها</h3>
     ${(pl => pl.map(x => `<div class="dpl"><div class="dloc">${PIN_SVG}<span>${esc(x.t) || 'بدون مكان محدد'}${pl.length > 1 ? ` <b>×${x.q}</b>` : ''}</span></div>${pl.length > 1 || !i.exp ? exbx(x.exp) : ''}${x.lpic ? `<img class="dlp" src="${esc(x.lpic)}" alt="صورة مكان ${esc(i.name)}">` : ''}</div>`).join(''))(placesOf(i))}
@@ -3658,55 +3694,89 @@ $('#duse').onclick = () => {
 };
 
 /* ---- shopping list ---- */
-const shReasons = i => {
-  const r = [], d = dl(i);
+let shTab = 'u';
+const shReasons = (i, soft) => {
+  const r = [], d = dl(i), q = +i.qty || 0, at = lowAt(i);
   if (d !== null && d < 0) r.push(['er', 'منتهية']);
-  if ((+i.qty || 0) <= 0) r.push(['er', 'خلصت']);
-  else if (isLow(i)) r.push(['wr', 'باقي ' + i.qty + (+i.min > 0 ? ' (الحد الأدنى ' + i.min + ')' : '')]);
+  if (at > 0 && q <= 0) r.push(['er', 'خلصت']);
+  else if (isLow(i) && (soft || !isSoft(i))) r.push(['wr', 'باقي ' + q + ' (الحد الأدنى ' + at + ')']);
   if (d !== null && d >= 0 && d <= 30) r.push(['wr', d === 0 ? 'بتنتهي النهاردة' : 'باقي ' + d + ' يوم']);
   return r;
 };
-const needsBuy = i => { const d = dl(i); return isLow(i) || (d !== null && d < 0); };
+const needsBuy = i => { const d = dl(i); return isLowUrg(i) || (d !== null && d < 0); };
 const shItems = () => items.filter(i => shReasons(i).length);
+const shSoft = () => items.filter(i => isSoft(i) && !shReasons(i).length);
 const shCount = () => items.filter(needsBuy).length;
 function shText() {
-  const l = shItems().filter(i => shSel.has(i.id));
+  const l = [...shItems(), ...shSoft()].filter(i => shSel.has(i.id));
   if (!l.length) return '';
-  return 'قايمة الشراء – بيتي\n' + l.map(i => '• ' + i.name + ' (' + shReasons(i).map(r => r[1]).join('، ') + ')').join('\n');
+  return 'قايمة الشراء – بيتي\n' + l.map(i => '• ' + i.name + ' (' + shReasons(i, true).map(r => r[1]).join('، ') + ')').join('\n');
+}
+function shRow(i, soft) {
+  const bs = 'padding:0 14px;height:36px;min-height:0;flex:none;font-size:13px;border-radius:12px';
+  const mv = soft
+    ? `<button class="btn" data-sun="${i.id}" type="button" style="${bs}">رجّعه اضطراري</button>`
+    : (isLowUrg(i) && (+i.qty || 0) > 0 ? `<button class="btn" data-snz="${i.id}" type="button" style="${bs}">انقله لغير اضطراري</button>` : '');
+  return `<label class="shr"><input type="checkbox" data-sk="${i.id}" ${shSel.has(i.id) ? 'checked' : ''}><div><b>${esc(i.name)}</b><small>${esc(place(i)) || 'من غير مكان'}</small></div><span>${shReasons(i, soft).map(r => `<span class="pill ${r[0]}">${r[1]}</span>`).join('')}</span><div class="sha">${mv}<button class="btn" data-sbuy="${i.id}" type="button" style="${bs}">اشتريته</button></div></label>`;
 }
 function shUI() {
-  const l = shItems();
-  $('#shh').textContent = l.length ? 'علّم على اللي عايز تشتريه، وبعدها انسخ القايمة أو ابعتها واتساب.' : '';
-  $('#shl').innerHTML = l.length
-    ? l.map(i => `<label class="shr"><input type="checkbox" data-sk="${i.id}" ${shSel.has(i.id) ? 'checked' : ''}><div><b>${esc(i.name)}</b><small>${esc(place(i)) || 'من غير مكان'}</small></div><span>${shReasons(i).map(r => `<span class="pill ${r[0]}">${r[1]}</span>`).join('')}</span><button class="btn" data-sbuy="${i.id}" type="button" style="padding:4px 12px;min-height:0;flex:none">اشتريته</button></label>`).join('')
+  const u = shItems(), sf = shSoft();
+  $('#shtun').textContent = u.length + needs.length || '';
+  $('#shtsn').textContent = sf.length || '';
+  $('#shtu').setAttribute('aria-selected', shTab === 'u');
+  $('#shts').setAttribute('aria-selected', shTab === 's');
+  $('#shu').hidden = shTab !== 'u';
+  $('#shs').hidden = shTab !== 's';
+  $('#shh').textContent = (shTab === 'u' ? u : sf).length ? 'علّم على اللي عايز تشتريه، وبعدها انسخ القايمة أو ابعتها واتساب.' : '';
+  $('#shl').innerHTML = u.length
+    ? u.map(i => shRow(i, false)).join('')
     : '<div class="empty"><p style="margin:0">مفيش منتج محتاج شراء دلوقتي.</p></div>';
-  const none = !shSel.size || !l.length;
+  $('#shsl').innerHTML = sf.length
+    ? sf.map(i => shRow(i, true)).join('')
+    : '<div class="empty"><p style="margin:0">مفيش حاجة هنا. لما تنقل تنبيه مخزون لغير اضطراري هيظهر هنا من غير ما السلة تنوّر أحمر.</p></div>';
+  const none = !shSel.size || !(u.length || sf.length);
   $('#shcp').disabled = none;
   $('#shwa').disabled = none;
 }
 function openShop() {
   ndUI();
   shSel = new Set(shItems().filter(needsBuy).map(i => i.id));
+  shTab = (!shItems().length && !needs.length && shSoft().length) ? 's' : 'u';
   shUI();
   $('#shov').classList.add('on');
 }
 $('#sl').onclick = openShop;
 $('#nb').onclick = openShop;
-$('#shl').onclick = e => {
-  const b = e.target.closest('[data-sbuy]');
+$('#shtb').onclick = e => {
+  const b = e.target.closest('[data-t]');
+  if (!b) return;
+  shTab = b.dataset.t;
+  shUI();
+};
+function shAct(e) {
+  const b = e.target.closest('[data-sbuy],[data-snz],[data-sun]');
   if (!b) return;
   e.preventDefault();
-  const it = items.find(x => x.id === b.dataset.sbuy);
+  const id = b.dataset.sbuy || b.dataset.snz || b.dataset.sun;
+  const it = items.find(x => x.id === id);
   if (!it) return;
-  $('#shov').classList.remove('on');
-  openBuy({ mode: 'add', e: it, src: 'item', force: true });
-};
-$('#shl').onchange = e => {
+  if (b.dataset.sbuy) {
+    $('#shov').classList.remove('on');
+    openBuy({ mode: 'add', e: it, src: 'item', force: true });
+    return;
+  }
+  if (b.dataset.snz) { it.snz = true; shSel.delete(id); toast('اتنقل لـ "قارب على النفاذ" من غير تنبيه أحمر'); }
+  else { delete it.snz; shSel.add(id); toast('رجع تنبيه اضطراري'); }
+  save(); render(); shUI();
+}
+function shChg(e) {
   const c = e.target.closest('[data-sk]');
   if (!c) return;
   c.checked ? shSel.add(c.dataset.sk) : shSel.delete(c.dataset.sk);
   shUI();
-};
+}
+$('#shl').onclick = shAct; $('#shsl').onclick = shAct;
+$('#shl').onchange = shChg; $('#shsl').onchange = shChg;
 $('#shcl').onclick = () => $('#shov').classList.remove('on');
 function ndUI() {
   $('#ndn').textContent = needs.length;
@@ -3771,7 +3841,7 @@ $('#shwa').onclick = () => { const t = shText(); if (t) window.open('https://wa.
 /* ---- backup reminder banner ---- */
 function alertsHtml() {
   if (Date.now() < (mt.alSnooze || 0)) return '';
-  const sn = items.filter(soon).length, lw = items.filter(isLow).length;
+  const sn = items.filter(soon).length, lw = items.filter(isLowUrg).length;
   if (!sn && !lw) return '';
   const msg = [sn ? `${sn} قربت تنتهي أو انتهت` : '', lw ? `${lw} كميتها قلّت عن الطبيعي` : ''].filter(Boolean).join('، ');
   return `<div class="bn al" role="region" aria-label="تنبيهات المخزون"><span>⚠ ${msg}. محتاجين نزوّد المخزون.</span>${sn ? `<button class="btn" data-al="exp" type="button">قربت تنتهي (${sn})</button>` : ''}${lw ? `<button class="btn" data-al="low" type="button">كمية قليلة (${lw})</button>` : ''}<button class="btn p" data-al="need" type="button">ضيفهم لمحتاجين</button><button class="btn" data-al="later" type="button">بعدين</button></div>`;
@@ -3792,7 +3862,7 @@ $('#bn').onclick = e => {
     else if (k === 'later') { mt.alSnooze = Date.now() + 864e5; saveMeta(); render(); }
     else if (k === 'need') {
       let n = 0;
-      items.filter(i => soon(i) || isLow(i)).forEach(i => {
+      items.filter(i => soon(i) || isLowUrg(i)).forEach(i => {
         if (needs.some(x => x.itemId === i.id || pkey(x.name) === pkey(i.name))) return;
         needs.unshift({ id: uid(), name: i.name, q: 1, itemId: i.id, at: Date.now() }); n++;
       });
@@ -3940,6 +4010,7 @@ function cleanBackup(d) {
       cat: sStr(it.cat, 30),
       qty: Math.min(99999, Math.max(0, Math.floor(+it.qty) || 0)),
       min: Math.min(99999, Math.max(0, Math.floor(+it.min) || 0)),
+      ...(it.snz ? { snz: true } : {}),
       room: roomMap.get(typeof it.room === 'string' ? it.room : '') || '',
       spot: sStr(it.spot, 40),
       where: sStr(it.where || it.loc, 120),
@@ -4679,13 +4750,18 @@ $('#sv').onclick = async () => {
     if (toNum(l.o) != null && toNum(l.p) != null && toNum(l.p) > toNum(l.o)) { bad('p', 'السعر بعد الخصم أكبر من قبل الخصم، راجعه'); return; }
     l.q = q;
   }
+  let mnv = 0;
+  if ($('#ct').value.trim() === 'أكل' || $('#mnc').checked) {
+    mnv = parseInt($('#mn').value);
+    if (!(mnv >= 1)) { fe($('#mn'), 'اكتب الكمية اللي لما توصلها يتنبّه (1 أو أكتر)'); return; }
+  }
   svBusy = true;
   try {
     const nc = $('#ct').value.trim();
     if (nc && !cats.includes(nc)) cats.push(nc);
     let tot = L.reduce((a, l) => a + l.q, 0);
     if (!cur && serials.length > tot) { L[0].q += serials.length - tot; tot = serials.length; }
-    const d = { name, cat: nc, qty: tot, min: Math.min(99999, Math.max(0, parseInt($('#mn').value) || 0)), desc: $('#ds').value.trim(), specs: specs.filter(s => s.k.trim() || s.v.trim()), img: photo, serials: [...serials] };
+    const d = { name, cat: nc, qty: tot, min: Math.min(99999, mnv), desc: $('#ds').value.trim(), specs: specs.filter(s => s.k.trim() || s.v.trim()), img: photo, serials: [...serials] };
     let target;
     if (cur) { Object.assign(cur, d); target = cur; }
     else {
@@ -5341,6 +5417,22 @@ load().then(() => { render(); startup(); if (window.BaytiSync) BaytiSync.start()
   [50,400,1200,2500].forEach(t=>setTimeout(clean,t));
   addEventListener('pageshow',()=>setTimeout(clean,100));
 })();
+
+/* ===== v34: تنبيه المخزون: إجباري في الأكل (2)، واختياري في الباقي ===== */
+let mnFood = false, mnWas = false;
+function mnSync() {
+  const food = $('#ct').value.trim() === 'أكل', chk = $('#mnc'), mn = $('#mn');
+  if (food && !mnFood) { mnWas = chk.checked; chk.checked = true; }
+  if (!food && mnFood) chk.checked = mnWas;
+  mnFood = food;
+  $('#mnl').hidden = food;
+  $('#mnb').hidden = !chk.checked;
+  if (chk.checked && !(parseInt(mn.value) > 0)) mn.value = 2;
+  $('#mnh').textContent = food ? 'التنبيه إجباري في الأكل. الافتراضي 2 وتقدر تغيّره.' : 'هننبّهك لما الكمية توصل للرقم ده أو تقل عنه.';
+}
+$('#ct').addEventListener('input', mnSync);
+$('#ct').addEventListener('change', mnSync);
+$('#mnc').addEventListener('change', mnSync);
 </script>
 <script>
 (()=>{
