@@ -1726,6 +1726,16 @@ h1 { font-size: 26px; }
 .mnchk input{width:20px;height:20px;accent-color:var(--ac);flex:none}
 .mnchk[hidden],#mnb[hidden],#shu[hidden],#shs[hidden]{display:none!important}
 #mnb{margin-top:10px}
+
+/* ===== v35: لوجو بيتي زرار "الرئيسية" ===== */
+.brand#home{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;border-radius:16px;transition:filter .15s}
+.brand#home:hover{filter:brightness(1.12)}
+.brand#home:active{filter:brightness(.88)}
+.brand#home:focus-visible{outline:2px solid var(--hi);outline-offset:4px}
+
+/* ===== v36: 4 أزرار أدوات: صفين على الموبايل ===== */
+.tl{white-space:nowrap}
+@media (max-width:560px){.tools{flex-wrap:wrap}.tl{flex:1 1 calc(50% - 4px);min-width:0}}
 </style>
 </head>
 <body>
@@ -1734,7 +1744,7 @@ h1 { font-size: 26px; }
   <!-- Hero Header -->
   <header id="hdr">
     <div class="top">
-      <div class="brand">
+      <div class="brand" id="home" role="button" tabindex="0" title="الرئيسية: كل الأوض وكل الأصناف" aria-label="الرئيسية: عرض كل الأوض وكل الأصناف">
         <div class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
         </div>
@@ -1769,6 +1779,7 @@ h1 { font-size: 26px; }
     </div>
 
     <div class="tools">
+      <button class="tl" id="all" type="button" aria-label="كل اللي في البيت: كل الأوض وكل الأصناف"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>كل اللي في البيت</button>
       <button class="tl" id="ar" type="button" aria-label="المنتهى (أرشيف المنتجات الممسوحة)"><svg viewBox="0 0 24 24"><path d="M3 7h18v4H3zM5 11v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M10 15h4"/></svg>المنتهى<b id="arn" hidden>0</b></button>
       <button class="tl" id="nb" type="button" aria-label="محتاجين"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>محتاجين<b id="nbn" hidden>0</b></button>
       <button class="tl" id="rp" type="button" aria-label="تقارير المشتريات والأسعار"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>تقارير الأسعار</button>
@@ -5433,6 +5444,21 @@ function mnSync() {
 $('#ct').addEventListener('input', mnSync);
 $('#ct').addEventListener('change', mnSync);
 $('#mnc').addEventListener('change', mnSync);
+
+/* ===== v35: دوس على "بيتي" يرجّعك للرئيسية: كل الأوض وكل الأصناف ===== */
+(function () {
+  const hs = ['home', 'all'].map(id => document.getElementById(id)).filter(Boolean); if (!hs.length) return;
+  const go = () => {
+    room = ''; spot = ''; spAdd = false; cat = ''; q = '';
+    const qi = document.getElementById('q'); if (qi) qi.value = '';
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  hs.forEach(h => {
+    h.addEventListener('click', go);
+    if (h.id === 'home') h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+})();
 </script>
 <script>
 (()=>{
